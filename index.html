@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>책더 — 아무도 안 빌려 간 책들의 틴더</title>
+<link rel="preload" href="fonts/Galmuri11.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Galmuri11-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+.door{margin:auto;width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 32px);padding:0;border:0;overflow-y:auto;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.door::backdrop{background:rgba(0,0,0,.6)}
+.door-in{padding:20px 18px 16px}
+.door-title{margin:0 0 10px;font-size:22px}
+.door-sum{margin:0 0 12px;padding:0;list-style:none;line-height:1.7}
+.door-acts{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.door-act,.door-keep{min-height:44px;padding:0 14px;font:inherit;cursor:pointer}
+.door-cred{margin:0 0 10px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;line-height:1.6}
+.door-cred dt{font-weight:700;white-space:nowrap}
+.door-cred dd{margin:0;word-break:keep-all;overflow-wrap:anywhere}
+.door-by{margin:0 0 12px;line-height:1.6}
+.door-hub{display:flex;align-items:center;justify-content:center;min-height:44px;margin:0 0 8px;text-decoration:underline;text-underline-offset:3px}
+.door-keep{display:block;width:100%}
+.door-intro{margin:6px 0 0;line-height:1.6;word-break:keep-all;white-space:pre-line}
+
+* { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+@font-face { font-family: "Galmuri11"; src: url("fonts/Galmuri11.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Galmuri11"; src: url("fonts/Galmuri11-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+:root { --bg: #0d0d0e; --ink: #d8d1c6; --dim: #7d776e; --paper: #e8e7df; --type: #17171a; --blue: #2d5877; --stamp: #6a4fc4; --nope: #9a8f84; --f: "Galmuri11", "Apple SD Gothic Neo", sans-serif; color-scheme: dark; }
+html, body { height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--f); -webkit-font-smoothing: none; overflow: hidden; }
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--stamp); outline-offset: 2px; }
+a { color: inherit; }
+
+#start { position: fixed; inset: 0; overflow: hidden; background: linear-gradient(160deg, #6a3fd6 0%, #b2408f 55%, #ee6a5b 100%); color: #fff; }
+#start[hidden] { display: none; }
+#st-wall { position: absolute; inset: -40px -30px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; transform: rotate(-8deg); opacity: 0; transition: opacity 1.2s; }
+#st-wall.on { opacity: .34; }
+#st-wall .col { display: flex; flex-direction: column; gap: 10px; animation: rise var(--d, 40s) linear infinite; }
+#st-wall .col.rev { animation-direction: reverse; }
+#st-wall img { width: 100%; aspect-ratio: 7 / 10; object-fit: cover; border-radius: 6px; filter: grayscale(.35); }
+@keyframes rise { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+#start::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(60,20,110,.35) 0%, rgba(90,25,90,.55) 45%, rgba(40,10,40,.92) 100%); pointer-events: none; }
+#st-in { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding: max(56px, env(safe-area-inset-top)) 28px max(22px, env(safe-area-inset-bottom)); max-width: 460px; margin: 0 auto; }
+#st-mid { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 10px; }
+#st-logo { display: flex; align-items: center; gap: 10px; }
+#st-logo svg { width: 54px; height: 54px; filter: drop-shadow(0 4px 10px rgba(0,0,0,.25)); }
+#st-ttl { font-size: 52px; line-height: 1; font-weight: 700; letter-spacing: .04em; text-shadow: 0 4px 18px rgba(0,0,0,.25); }
+#st-sub { font-size: 15px; opacity: .9; }
+#st-intro { margin-top: 18px; }
+#st-intro .door-intro { font-size: 17px; line-height: 1.6; color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.35); }
+#st-intro .door-note { font-size: 13px; opacity: .75; margin-top: 10px; }
+#st-btns { display: flex; flex-direction: column; gap: 12px; }
+.pill { min-height: 54px; border-radius: 999px; border: 2px solid #fff; background: #fff; color: #3b1d5e; font-size: 17px; font-weight: 700; letter-spacing: .02em; transition: transform .12s; }
+.pill:active { transform: scale(.97); }
+.pill.ghost { background: transparent; color: #fff; }
+.pill:disabled { opacity: .6; }
+#st-fine { text-align: center; font-size: 12px; line-height: 1.6; opacity: .75; margin-top: 4px; word-break: keep-all; }
+#st-crane { display: inline-block; padding: 6px 4px; text-underline-offset: 3px; }
+.fld[hidden] { display: none; }
+.fld { display: flex; flex-direction: column; gap: 6px; border: 0; }
+.fld > span, .fld legend { font-size: 13px; color: var(--dim); }
+select { width: 100%; min-height: 48px; padding: 0 12px; font-size: 16px; background: #1b1b1d; border: 1px solid #36343a; border-radius: 10px; }
+#where { width: min(520px, 100vw); margin: auto auto 0; }
+.sheet.low { height: auto; border-radius: 20px 20px 0 0; padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+#w-count { font-size: 13px; color: var(--dim); }
+
+#app { position: fixed; inset: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto; padding: max(10px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom)); }
+#app[hidden] { display: none; }
+#bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+#logo { font-size: 24px; font-weight: 700; letter-spacing: .1em; background: linear-gradient(120deg, #a58cff, #ee6a8b 60%, #ff8a5b); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#bar button { min-height: 44px; min-width: 44px; padding: 0 12px; border: 1px solid #36343a; border-radius: 999px; background: #18181a; font-size: 14px; }
+#bar-l { justify-self: start; display: flex; gap: 6px; }
+#b-likes { justify-self: end; color: #c9b8ff; }
+#scope { text-align: center; color: var(--dim); font-size: 12px; margin: 4px 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#deck { position: relative; width: min(400px, 100%); justify-self: center; }
+#hint { text-align: center; color: var(--dim); font-size: 12px; margin-top: 8px; transition: opacity .4s; }
+#hint.gone { opacity: 0; }
+#acts { display: flex; justify-content: center; align-items: center; gap: 22px; padding-top: 8px; }
+#acts button { display: grid; place-items: center; border-radius: 50%; border: 2px solid; background: #141416; font-weight: 700; transition: transform .12s; }
+#acts button:active { transform: scale(.92); }
+#acts button:disabled { opacity: .3; }
+#a-nope { width: 64px; height: 64px; font-size: 26px; border-color: #ff7a6b; color: #ff8f82; }
+#a-undo { width: 46px; height: 46px; font-size: 20px; border-color: #e3b04b; color: #f0c56a; }
+#a-like { width: 64px; height: 64px; font-size: 28px; border-color: #a58cff; color: #c9b8ff; }
+.doorbtn { min-height: 44px; padding: 0 12px; border: 1px solid #36343a; border-radius: 999px; background: #18181a; color: var(--dim); font-size: 14px; }
+
+.card { position: absolute; inset: 0; border-radius: 16px; overflow: hidden; background: #1f1e1c; box-shadow: 0 2px 2px rgba(0,0,0,.6), 0 18px 40px rgba(0,0,0,.6); touch-action: pan-y; user-select: none; -webkit-user-select: none; transition: transform .28s cubic-bezier(.2,.8,.2,1); will-change: transform; }
+.card.drag { transition: none; cursor: grabbing; }
+.card.fly { transition: transform .3s ease-in; pointer-events: none; }
+.card.under { transform: scale(.95) translateY(10px); filter: brightness(.55); pointer-events: none; }
+.card.bump-r { animation: bumpr .25s; } .card.bump-l { animation: bumpl .25s; }
+@keyframes bumpr { 50% { transform: perspective(800px) rotateY(-5deg); } }
+@keyframes bumpl { 50% { transform: perspective(800px) rotateY(5deg); } }
+.pages, .pg { position: absolute; inset: 0; }
+.pg { visibility: hidden; }
+.pg.on { visibility: visible; }
+.ph { background: #2c2a27; }
+.ph img { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; }
+.blank { display: none; position: absolute; inset: 0; padding: 18% 14% 12%; flex-direction: column; align-items: center; text-align: center; color: #c9b277; background: radial-gradient(130% 80% at 30% 15%, rgba(255,255,255,.08), transparent 60%), repeating-linear-gradient(0deg, rgba(0,0,0,.08) 0 1px, transparent 1px 3px), linear-gradient(90deg, rgba(0,0,0,.4), rgba(0,0,0,0) 9%), var(--cloth, #4a2522); }
+.none img { display: none; }
+.wait .blank { visibility: hidden; }
+.wait { background: linear-gradient(100deg, #26242a 30%, #34313a 50%, #26242a 70%) 0 0 / 300% 100%; animation: shimmer 1.3s linear infinite; }
+@keyframes shimmer { to { background-position: -150% 0; } }
+.none .blank { display: flex; }
+.blank .bt { font-size: 22px; font-weight: 700; line-height: 1.4; word-break: keep-all; text-shadow: 0 1px 0 rgba(0,0,0,.55); display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.blank .ba { margin-top: 14px; font-size: 13px; opacity: .8; }
+.blank .bp { margin-top: auto; font-size: 12px; opacity: .7; padding-bottom: 40%; }
+.lc { padding: 34px 18px 0; background: var(--paper); color: var(--blue); }
+.lc-lib { text-align: center; font-size: 12px; letter-spacing: .4em; padding-bottom: 6px; border-bottom: 2px solid var(--blue); }
+.lc-h > div { display: grid; grid-template-columns: 58px minmax(0, 1fr); border-bottom: 1px solid rgba(45,88,119,.5); }
+.lc-h dt { font-size: 11px; padding: 7px 0; border-right: 1px solid rgba(45,88,119,.5); }
+.lc-h dd { padding: 5px 8px; color: var(--type); font-size: 14px; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lc-log { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: 11px; }
+.lc-log th { font-weight: 400; padding: 4px; border: 1px solid rgba(45,88,119,.5); }
+.lc-log td { height: 24px; border: 1px solid rgba(45,88,119,.35); }
+.lc-stamp { position: absolute; left: 50%; top: 52%; display: flex; flex-direction: column; align-items: center; padding: 6px 14px; border: 3px double #4f3b8f; border-radius: 4px; color: #4f3b8f; transform: translate(-50%, -50%) rotate(-9deg); opacity: .85; mix-blend-mode: multiply; }
+.lc-stamp b { font-size: 30px; letter-spacing: .08em; line-height: 1.2; }
+.lc-stamp small { font-size: 10px; letter-spacing: .15em; }
+.ip { padding: 40px 22px; background: radial-gradient(120% 80% at 20% 0%, #3a2f52, #19161f); color: #eee6da; }
+.ip-k { font-size: 12px; color: #b9a6ff; letter-spacing: .2em; }
+.ip-t { margin-top: 12px; font-size: 17px; line-height: 1.75; word-break: keep-all; display: -webkit-box; -webkit-line-clamp: 9; -webkit-box-orient: vertical; overflow: hidden; }
+.bars { position: absolute; top: 8px; left: 10px; right: 10px; display: flex; gap: 4px; z-index: 2; }
+.bars i { flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,.35); box-shadow: 0 0 3px rgba(0,0,0,.4); }
+.bars i.on { background: #fff; }
+.bars:has(i:only-child) { display: none; }
+.info { position: absolute; left: 0; right: 0; bottom: 0; padding: 90px 64px 18px 16px; background: linear-gradient(to top, rgba(6,6,8,.95) 0, rgba(6,6,8,.8) 55%, rgba(6,6,8,0)); color: #fff; pointer-events: none; }
+.info .t { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.info .tt { font-size: 26px; line-height: 1.2; font-weight: 700; word-break: keep-all; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.yr { font-size: 22px; font-weight: 400; color: #e9e2ff; white-space: nowrap; }
+.row { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 14px; color: #ece6dc; }
+.row svg { width: 15px; height: 15px; flex: none; }
+.row span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.tags span { padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.16); font-size: 12px; backdrop-filter: blur(4px); }
+.tags .z { background: rgba(122,90,230,.85); }
+.ib { position: absolute; right: 14px; bottom: 20px; width: 36px; height: 36px; border-radius: 50%; border: 2px solid #fff; background: rgba(255,255,255,.12); color: #fff; font-size: 17px; font-weight: 700; font-style: italic; pointer-events: auto; }
+.stamp { position: absolute; top: 40px; padding: 4px 10px; border: 4px solid; border-radius: 6px; font-size: 32px; font-weight: 700; letter-spacing: .06em; opacity: 0; pointer-events: none; background: rgba(10,10,12,.2); z-index: 3; }
+.stamp.like { left: 18px; color: #c9b8ff; border-color: #a58cff; transform: rotate(-14deg); }
+.stamp.nope { right: 18px; color: #ff9b8f; border-color: #ff7a6b; transform: rotate(14deg); }
+#prof { width: min(520px, 100vw); height: 100dvh; max-height: 100dvh; margin: 0 auto; }
+.pf { padding: 0; gap: 0; }
+.pf-x { position: absolute; z-index: 2; right: 14px; top: max(14px, env(safe-area-inset-top)); width: 44px; padding: 0; font-size: 20px; }
+.p-cv { position: relative; width: 100%; aspect-ratio: 7 / 9; flex: none; overflow: hidden; background: #2c2a27; }
+.p-cv img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.p-in { padding: 18px 18px 120px; }
+.p-in .t { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.p-in .tt { font-size: 26px; line-height: 1.25; color: var(--paper); word-break: keep-all; }
+.p-in .st { color: #bdb5aa; margin-top: 4px; font-size: 14px; }
+.p-in .row { color: #cfc8bd; }
+.p-in h3 { margin: 22px 0 8px; font-size: 13px; color: var(--dim); font-weight: 400; letter-spacing: .1em; }
+.p-in .intro { font-size: 15px; line-height: 1.75; word-break: keep-all; }
+.p-in .intro .src { font-size: 12px; color: #9cc0dc; }
+.p-in .zero { font-size: 15px; color: #c9b8ff; word-break: keep-all; }
+.meta { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 12px; margin-top: 10px; font-size: 13px; }
+.meta dt { color: var(--dim); }
+.links { display: flex; flex-wrap: wrap; gap: 6px; }
+.links a { display: inline-flex; align-items: center; min-height: 42px; padding: 0 14px; border: 1.5px solid #3e5d74; border-radius: 10px; color: #9cc0dc; font-size: 14px; text-decoration: none; }
+.links a:first-child { background: #2d5877; border-color: #2d5877; color: #fff; }
+.pf-acts { position: sticky; bottom: 0; display: flex; justify-content: center; gap: 28px; padding: 14px 0 max(18px, env(safe-area-inset-bottom)); background: linear-gradient(to top, #111113 65%, transparent); }
+.pf-acts button { width: 62px; height: 62px; border-radius: 50%; border: 2px solid; background: #141416; font-size: 26px; }
+#p-nope { border-color: #ff7a6b; color: #ff8f82; }
+#p-like { border-color: #a58cff; color: #c9b8ff; }
+.empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center; border: 1px dashed #3a3a3f; border-radius: 14px; color: var(--dim); word-break: keep-all; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 16px; border: 1px solid #45424a; border-radius: 10px; background: #1b1b1d; text-decoration: none; font-size: 15px; }
+.btn.main { background: var(--stamp); border-color: var(--stamp); color: #fff; font-weight: 700; }
+dialog { margin: auto; border: 0; color: var(--ink); background: transparent; max-width: 100vw; }
+dialog::backdrop { background: rgba(0,0,0,.72); }
+#match { width: min(360px, calc(100vw - 32px)); }
+.m-in { display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 24px 18px 18px; text-align: center; background: #151417; border: 1px solid #2f2c35; border-radius: 18px; }
+#m-ttl { font-size: 40px; line-height: 1.05; font-weight: 700; color: #c9b8ff; transform: rotate(-4deg); }
+#m-pair { display: flex; justify-content: center; padding: 8px 0 4px; }
+#m-cv { width: 116px; aspect-ratio: 7 / 10; border-radius: 6px; overflow: hidden; background: var(--cloth, #4a2522); box-shadow: 0 10px 24px rgba(0,0,0,.6); transform: rotate(3deg); animation: pop .5s cubic-bezier(.2,1.6,.4,1); }
+#m-cv img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#m-cv span { display: block; padding: 18px 10px; color: #c9b277; font-size: 13px; font-weight: 700; word-break: keep-all; }
+@keyframes pop { from { transform: scale(.4) rotate(-10deg); opacity: 0; } }
+#m-book { font-size: 14px; color: var(--ink); word-break: keep-all; }
+#m-line { white-space: pre-line; color: var(--dim); font-size: 14px; word-break: keep-all; margin-bottom: 6px; }
+#m-union[hidden] { display: none; }
+
+#likes, #set { width: min(520px, 100vw); height: 100dvh; max-height: 100dvh; margin: 0 auto; }
+.sheet { display: flex; flex-direction: column; gap: 14px; height: 100%; padding: max(14px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); background: #111113; overflow-y: auto; overscroll-behavior: contain; }
+.sh-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sh-h h2 { font-size: 20px; color: var(--paper); }
+.sh-h h2 span { font-size: 14px; color: var(--dim); }
+.x { min-height: 44px; padding: 0 14px; border: 1px solid #36343a; border-radius: 999px; background: #18181a; }
+.sh-f { position: sticky; bottom: 0; margin-top: auto; padding-top: 8px; background: linear-gradient(to top, #111113 70%, transparent); display: flex; flex-direction: column; }
+#l-note, #s-count, #s-sync { font-size: 13px; color: var(--dim); word-break: keep-all; }
+.lg { display: flex; flex-direction: column; gap: 10px; }
+.lg h3 { font-size: 15px; color: var(--paper); padding-bottom: 6px; border-bottom: 1px solid #2c2b30; }
+.lg h3 small { font-size: 12px; color: var(--dim); font-weight: 400; }
+.li { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; align-items: start; }
+.th { width: 56px; aspect-ratio: 7 / 10; border-radius: 4px; overflow: hidden; background: var(--cloth, #4a2522); }
+.th img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.lb { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--dim); }
+.lb b { font-size: 15px; color: var(--ink); word-break: keep-all; overflow-wrap: anywhere; }
+.lb .lz { color: #a998e6; }
+.lb .links { margin-top: 6px; }
+.lb .links a { min-height: 34px; border-color: #3e5d74; color: #9cc0dc; padding: 0 10px; font-size: 12px; }
+.lb .links a:first-child { background: #2d5877; color: #fff; }
+.rm { min-height: 36px; padding: 0 10px; border: 1px solid #36343a; border-radius: 8px; background: transparent; color: var(--dim); font-size: 12px; }
+.chips, .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button, .seg button { min-height: 40px; padding: 0 12px; border: 1px solid #3a3840; border-radius: 999px; background: #18181a; font-size: 14px; }
+.chips button[aria-pressed="true"], .seg button[aria-pressed="true"] { background: var(--stamp); border-color: var(--stamp); color: #fff; }
+.tog { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; }
+.tog input { width: 22px; height: 22px; accent-color: var(--stamp); }
+#s-sync-on[hidden] { display: none; }
+#toast { position: fixed; left: 50%; bottom: max(110px, calc(env(safe-area-inset-bottom) + 100px)); transform: translateX(-50%); z-index: 20; padding: 10px 16px; border-radius: 999px; background: #2a2730; color: var(--paper); font-size: 14px; white-space: nowrap; }
+#toast[hidden] { display: none; }
+.door { background: #151417; color: var(--ink); border-radius: 16px; }
+.door-act, .door-keep { border: 1px solid #45424a; border-radius: 10px; background: #1b1b1d; color: var(--ink); }
+.door-hub { color: #b9a6ff; }
+@media (prefers-reduced-motion: reduce) { #st-wall .col, #m-cv { animation: none; } .card { transition: none; } }
+</style>
+</head>
+<body class="at-start">
+<section id="start" aria-labelledby="st-ttl">
+  <div id="st-wall" aria-hidden="true"></div>
+  <div id="st-in">
+    <div id="st-mid">
+      <div id="st-logo">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 13c-5-4-12-5-18-4v27c6-1 13 0 18 4 5-4 12-5 18-4V9c-6-1-13 0-18 4Z" fill="#fff"/><path d="M24 13v27" stroke="#c43d78" stroke-width="2.4"/><path d="M33 18c0-3 4-3 4 0 0 3-4 5-4 5s-4-2-4-5c0-3 4-3 4 0Z" fill="#c43d78" transform="translate(-2 2)"/></svg>
+        <h1 id="st-ttl">책더</h1>
+      </div>
+      <p id="st-sub"></p>
+      <div id="st-intro"><span id="st-anchor"></span></div>
+    </div>
+    <div id="st-btns">
+      <button id="st-go" type="button" class="pill" disabled>불러오는 중</button>
+      <button id="st-any" type="button" class="pill ghost">전국 아무 데서나</button>
+      <p id="st-fine"><span id="st-src"></span> <a id="st-crane" target="_blank" rel="noopener"></a></p>
+    </div>
+  </div>
+</section>
+
+<dialog id="where" aria-labelledby="w-ttl">
+  <div class="sheet low">
+    <header class="sh-h"><h2 id="w-ttl">어느 동네 책을 볼까요</h2><button class="x" type="button" data-close aria-label="닫기">닫기</button></header>
+    <label class="fld"><span>시도</span><select id="st-region"></select></label>
+    <label class="fld" id="st-city-f" hidden><span>시군구</span><select id="st-city"></select></label>
+    <p id="w-count"></p>
+    <button id="w-go" type="button" class="btn main">이 동네 책 보기</button>
+  </div>
+</dialog>
+
+<main id="app" hidden>
+  <header id="bar">
+    <div id="bar-l"><button id="b-set" type="button" aria-label="설정">설정</button><span id="doorhost"></span></div>
+    <h1 id="logo">책더</h1>
+    <button id="b-likes" type="button" aria-label="고른 책">♥ <b id="n-likes">0</b></button>
+  </header>
+  <p id="scope"></p>
+  <div id="deck" aria-live="polite"></div>
+  <p id="hint">카드 왼쪽이나 오른쪽을 누르면 다음 장, ⓘ는 자세히</p>
+  <div id="acts">
+    <button id="a-nope" type="button" aria-label="다음에">✕</button>
+    <button id="a-undo" type="button" aria-label="되돌리기" disabled>↶</button>
+    <button id="a-like" type="button" aria-label="빌릴래요">♥</button>
+  </div>
+</main>
+
+<dialog id="match" aria-labelledby="m-ttl">
+  <div class="m-in">
+    <p id="m-ttl"></p>
+    <div id="m-pair"><figure id="m-cv"></figure></div>
+    <p id="m-book"></p>
+    <p id="m-line"></p>
+    <a id="m-go" class="btn main" target="_blank" rel="noopener"></a>
+    <a id="m-union" class="btn" target="_blank" rel="noopener"></a>
+    <button id="m-keep" class="btn" type="button"></button>
+  </div>
+</dialog>
+
+<dialog id="prof" aria-labelledby="p-ttl">
+  <div class="sheet pf">
+    <button class="x pf-x" type="button" data-close aria-label="닫기">↓</button>
+    <div id="p-body"></div>
+    <div class="pf-acts"><button id="p-nope" type="button" aria-label="다음에">✕</button><button id="p-like" type="button" aria-label="빌릴래요">♥</button></div>
+  </div>
+</dialog>
+
+<dialog id="likes" aria-labelledby="l-ttl">
+  <div class="sheet">
+    <header class="sh-h"><h2 id="l-ttl">고른 책 <span id="l-n"></span></h2><button class="x" type="button" data-close aria-label="닫기">닫기</button></header>
+    <p id="l-note"></p>
+    <div id="l-list"></div>
+    <div class="sh-f"><button id="l-copy" type="button" class="btn">목록 복사</button></div>
+  </div>
+</dialog>
+
+<dialog id="set" aria-labelledby="s-ttl">
+  <div class="sheet">
+    <header class="sh-h"><h2 id="s-ttl">설정</h2><button class="x" type="button" data-close aria-label="닫기">닫기</button></header>
+    <label class="fld"><span>지역</span><select id="s-region"></select></label>
+    <label class="fld" id="s-city-f" hidden><span>시군구</span><select id="s-city"></select></label>
+    <fieldset class="fld"><legend>분야 (안 고르면 전부)</legend><div id="s-kdc" class="chips"></div></fieldset>
+    <label class="tog"><input id="s-cover" type="checkbox"><span>표지 있는 책만</span></label>
+    <fieldset class="fld"><legend>매치 화면</legend>
+      <div class="seg" id="s-match">
+        <button type="button" data-v="always">매번</button>
+        <button type="button" data-v="first">처음만</button>
+        <button type="button" data-v="off">안 보기</button>
+      </div>
+    </fieldset>
+    <p id="s-count"></p>
+    <div class="fld">
+      <p id="s-sync"></p>
+      <button id="s-sync-on" type="button" class="btn">다시 연결하기</button>
+    </div>
+    <div class="sh-f"><button id="s-done" type="button" class="btn main">적용</button></div>
+  </div>
+</dialog>
+
+<div id="toast" role="status" hidden></div>
+<p id="src" hidden></p>
+
+<script>
+window.CRANE_DATA={"fetched":"2026-11-28","source":"도서관 정보나루 장서/대출 데이터 (국립중앙도서관, CC BY)","libs":[{"code":"4600","name":"서울도서관","area":"서울 중구","month":"2026-11","total":493080,"zeroCount":131810,"depth":[131810,112804,81440,0],"f":"seoul-788c5d","n":65,"cp":"hi-4600"},{"code":"4717","name":"정독도서관","area":"서울 종로구","month":"2026-10","total":470031,"zeroCount":22530,"depth":[22530,18005,13077,3925],"f":"seoul-71d9dd","n":63,"cp":"hi-4717"},{"code":"26200","name":"성남시 중앙도서관","area":"경기 성남시","month":"2026-11","total":289088,"zeroCount":35046,"depth":[35046,21368,8230,0],"f":"gyeonggi-ea14fc","n":146,"cp":"hi-26200"},{"code":"1600","name":"수원시립선경도서관","area":"경기 수원시","month":"2026-10","total":387090,"zeroCount":83906,"depth":[83906,77780,69029,46276],"f":"gyeonggi-8c1d82","n":122,"cp":"hi-1600"},{"code":"4707","name":"남산도서관","area":"서울 용산구","month":"2026-10","total":471335,"zeroCount":29220,"depth":[29220,24626,15849,4627],"f":"seoul-aad5ab","n":74,"cp":"hi-4707"},{"code":"10400","name":"마포중앙도서관","area":"서울 마포구","month":"2026-11","total":256597,"zeroCount":57171,"depth":[57171,19368,0,0],"f":"seoul-ddad3a","n":47,"cp":"hi-10400"},{"code":"4722","name":"강남도서관","area":"서울 강남구","month":"2026-10","total":257770,"zeroCount":10254,"depth":[10254,8339,5570,1362],"f":"seoul-d578c8","n":49,"cp":"hi-4722"},{"code":"25900","name":"노원중앙도서관","area":"서울 노원구","month":"2026-10","total":246712,"zeroCount":10528,"depth":[10528,6467,4581,1979],"f":"seoul-11fd83","n":83,"cp":"hi-25900"},{"code":"4208","name":"고양시립아람누리도서관","area":"경기 고양시","month":"2026-10","total":263717,"zeroCount":13439,"depth":[13439,11526,9221,0],"f":"gyeonggi-76b330","n":71,"cp":"hi-4208"},{"code":"4300","name":"부천시립상동도서관","area":"경기 부천시","month":"2026-10","total":217285,"zeroCount":69000,"depth":[69000,51881,22406,0],"f":"gyeonggi-ff27b3","n":67,"cp":"hi-4300"},{"code":"12200","name":"용인중앙도서관","area":"경기 용인시","month":"2026-10","total":235922,"zeroCount":18755,"depth":[18755,11604,7583,0],"f":"gyeonggi-4c59ee","n":72,"cp":"hi-12200"},{"code":"35200","name":"경기도서관","area":"경기 수원시","month":"2026-10","total":92160,"zeroCount":38013,"depth":[38013,0,0,0],"f":"gyeonggi-8c1d82","n":82,"cp":"hi-35200"},{"code":"20142","name":"부산도서관","area":"부산 사상구","month":"2026-10","total":660579,"zeroCount":397944,"depth":[397944,215733,0,0],"f":"busan-af0b7c","n":83,"cp":"hi-20142"},{"code":"20106","name":"부산광역시립시민도서관","area":"부산 부산진구","month":"2026-10","total":732062,"zeroCount":209270,"depth":[209270,190858,168215,100278],"f":"busan-22b577","n":118,"cp":"hi-20106"},{"code":"29889","name":"대구도서관","area":"대구 남구","month":"2026-10","total":281436,"zeroCount":37225,"depth":[37225,0,0,0],"f":"daegu-e79bcc","n":52,"cp":"hi-29889"},{"code":"29900","name":"국채보상운동기념도서관","area":"대구 중구","month":"2026-10","total":551604,"zeroCount":85495,"depth":[85495,72432,49297,15064],"f":"daegu-a37ca2","n":133,"cp":"hi-29900"},{"code":"7606","name":"인천광역시교육청중앙도서관","area":"인천 남동구","month":"2026-10","total":352541,"zeroCount":17759,"depth":[17759,12655,7395,751],"f":"incheon-7eae14","n":68,"cp":"hi-7606"},{"code":"25800","name":"인천광역시 수봉도서관","area":"인천 미추홀구","month":"2026-10","total":117782,"zeroCount":6336,"depth":[6336,4333,2924,0],"f":"incheon-a13435","n":85,"cp":"hi-25800"},{"code":"704","name":"광주광역시립무등도서관","area":"광주 북구","month":"2026-10","total":460136,"zeroCount":106724,"depth":[106724,92428,42236,2173],"f":"gwangju-19b419","n":107,"cp":"hi-704"},{"code":"702","name":"광주광역시립사직도서관","area":"광주 남구","month":"2026-10","total":290673,"zeroCount":52316,"depth":[52316,46048,27854,1207],"f":"gwangju-b66925","n":85,"cp":"hi-702"},{"code":"8200","name":"한밭도서관","area":"대전 중구","month":"2026-10","total":410706,"zeroCount":120697,"depth":[120697,112992,98644,67299],"f":"daejeon-fcdcf5","n":126,"cp":"hi-8200"},{"code":"27100","name":"울산도서관","area":"울산 남구","month":"2026-10","total":348860,"zeroCount":70216,"depth":[70216,46980,0,0],"f":"ulsan-b00e43","n":102,"cp":"hi-27100"},{"code":"31500","name":"세종시립도서관","area":"세종","month":"2026-10","total":195130,"zeroCount":57367,"depth":[57367,25496,0,0],"f":"sejong-210a87","n":102,"cp":"hi-31500"},{"code":"6100","name":"국립세종도서관","area":"세종","month":"2026-10","total":890035,"zeroCount":479610,"depth":[479610,256225,47381,0],"f":"sejong-210a87","n":104,"cp":"hi-6100"},{"code":"29100","name":"춘천시립도서관","area":"강원 춘천시","month":"2026-10","total":280983,"zeroCount":28744,"depth":[28744,19694,14231,8483],"f":"gangwon-dd91c6","n":124,"cp":"hi-29100"},{"code":"7401","name":"강릉교육문화관","area":"강원 강릉시","month":"2026-10","total":194504,"zeroCount":21965,"depth":[21965,16401,7807,2030],"f":"gangwon-702f08","n":68,"cp":"hi-7401"},{"code":"10000","name":"청주시립도서관","area":"충북 청주시","month":"2026-10","total":203561,"zeroCount":12067,"depth":[12067,10848,7110,4871],"f":"chungbuk-b8f4c6","n":73,"cp":"hi-10000"},{"code":"13100","name":"충남도서관","area":"충남 홍성군","month":"2026-10","total":331754,"zeroCount":93384,"depth":[93384,63242,0,0],"f":"chungnam-c1fd34","n":99,"cp":"hi-13100"},{"code":"33403","name":"익산학생교육문화관","area":"전북 익산시","month":"2026-10","total":152102,"zeroCount":35708,"depth":[35708,30381,22465,10478],"f":"jeonbuk-aefd1c","n":89,"cp":"hi-33403"},{"code":"2504","name":"전주시 삼천도서관","area":"전북 전주시","month":"2026-10","total":152086,"zeroCount":2918,"depth":[2918,2561,2256,315],"f":"jeonbuk-b13ada","n":74,"cp":"hi-2504"},{"code":"33200","name":"목포시립도서관","area":"전남 목포시","month":"2026-10","total":305720,"zeroCount":85458,"depth":[85458,77108,65824,0],"f":"jeonnam-315f7b","n":89,"cp":"hi-33200"},{"code":"14000","name":"순천시립삼산도서관","area":"전남 순천시","month":"2026-10","total":210218,"zeroCount":40997,"depth":[40997,35274,8520,0],"f":"jeonnam-6fb917","n":69,"cp":"hi-14000"},{"code":"29400","name":"경북도서관","area":"경북 예천군","month":"2026-10","total":239736,"zeroCount":73103,"depth":[73103,31769,0,0],"f":"gyeongbuk-955ce5","n":61,"cp":"hi-29400"},{"code":"1800","name":"포항시립대잠도서관","area":"경북 포항시","month":"2026-10","total":89440,"zeroCount":9719,"depth":[9719,9600,9343,0],"f":"gyeongbuk-e5b55c","n":77,"cp":"hi-1800"},{"code":"28500","name":"경남대표도서관","area":"경남 창원시","month":"2026-10","total":294212,"zeroCount":171160,"depth":[171160,89973,0,0],"f":"gyeongnam-011c93","n":65,"cp":"hi-28500"},{"code":"1900","name":"창원중앙도서관","area":"경남 창원시","month":"2026-10","total":233166,"zeroCount":10471,"depth":[10471,8408,4855,507],"f":"gyeongnam-011c93","n":103,"cp":"hi-1900"},{"code":"7900","name":"한라도서관","area":"제주 제주시","month":"2026-10","total":304976,"zeroCount":42240,"depth":[42240,33910,18392,0],"f":"jeju-8eb422","n":101,"cp":"hi-7900"},{"code":"7909","name":"제주 우당도서관","area":"제주 제주시","month":"2026-10","total":231270,"zeroCount":35664,"depth":[35664,28080,15169,5617],"f":"jeju-8eb422","n":105,"cp":"hi-7909"},{"code":"26534","name":"강동중앙도서관","area":"서울 강동구","month":"2026-10","total":207036,"zeroCount":122125,"depth":[122125,0,0,0],"f":"seoul-91bf00","n":129,"cp":"hi-26534"},{"code":"10800","name":"강북문화정보도서관","area":"서울 강북구","month":"2026-10","total":213807,"zeroCount":12175,"depth":[12175,8509,3802,0],"f":"seoul-95e50a","n":66,"cp":"hi-10800"},{"code":"6000","name":"강서구립등빛도서관","area":"서울 강서구","month":"2026-10","total":111834,"zeroCount":10562,"depth":[10562,0,0,0],"f":"seoul-c5003b","n":130,"cp":"hi-6000"},{"code":"7300","name":"관악중앙도서관","area":"서울 관악구","month":"2026-10","total":223046,"zeroCount":24399,"depth":[24399,17920,5638,599],"f":"seoul-9fca7a","n":131,"cp":"hi-7300"},{"code":"5300","name":"광진정보도서관","area":"서울 광진구","month":"2026-10","total":222505,"zeroCount":21662,"depth":[21662,6716,2038,227],"f":"seoul-95802d","n":66,"cp":"hi-5300"},{"code":"28105","name":"개봉도서관","area":"서울 구로구","month":"2026-10","total":40890,"zeroCount":2621,"depth":[2621,2086,1581,0],"f":"seoul-66f4be","n":71,"cp":"hi-28105"},{"code":"26000","name":"금천구립가산도서관","area":"서울 금천구","month":"2026-10","total":97115,"zeroCount":15691,"depth":[15691,8427,5419,0],"f":"seoul-983c4d","n":67,"cp":"hi-26000"},{"code":"8400","name":"도봉문화정보도서관","area":"서울 도봉구","month":"2026-10","total":168988,"zeroCount":15541,"depth":[15541,8672,4442,3126],"f":"seoul-759668","n":110,"cp":"hi-8400"},{"code":"1200","name":"동대문구정보화도서관","area":"서울 동대문구","month":"2026-10","total":176364,"zeroCount":7601,"depth":[7601,5142,1141,519],"f":"seoul-dc7cd2","n":56,"cp":"hi-1200"},{"code":"27734","name":"김영삼도서관","area":"서울 동작구","month":"2026-10","total":69027,"zeroCount":12474,"depth":[12474,11613,0,0],"f":"seoul-014d63","n":33,"cp":"hi-27734"},{"code":"28200","name":"서대문구립이진아기념도서관","area":"서울 서대문구","month":"2026-10","total":173782,"zeroCount":31346,"depth":[31346,19768,6737,2200],"f":"seoul-415071","n":70,"cp":"hi-28200"},{"code":"4400","name":"서초구립반포도서관","area":"서울 서초구","month":"2026-10","total":170012,"zeroCount":12380,"depth":[12380,9684,991,0],"f":"seoul-a0351b","n":113,"cp":"hi-4400"},{"code":"8302","name":"성동구립 금호도서관","area":"서울 성동구","month":"2026-10","total":91650,"zeroCount":2161,"depth":[2161,1069,840,157],"f":"seoul-2b7a3f","n":84,"cp":"hi-8302"},{"code":"100","name":"성북정보도서관","area":"서울 성북구","month":"2026-10","total":189322,"zeroCount":16457,"depth":[16457,11588,6343,0],"f":"seoul-ac3b30","n":75,"cp":"hi-100"},{"code":"9000","name":"송파글마루도서관","area":"서울 송파구","month":"2026-10","total":116604,"zeroCount":10533,"depth":[10533,3422,1680,0],"f":"seoul-7b927a","n":145,"cp":"hi-9000"},{"code":"30000","name":"양천중앙도서관","area":"서울 양천구","month":"2026-10","total":116653,"zeroCount":18524,"depth":[18524,12771,0,0],"f":"seoul-97d5b5","n":67,"cp":"hi-30000"},{"code":"30100","name":"대림도서관","area":"서울 영등포구","month":"2026-10","total":72089,"zeroCount":4680,"depth":[4680,3555,2732,1799],"f":"seoul-e1daef","n":69,"cp":"hi-30100"},{"code":"10510","name":"구립은평뉴타운도서관","area":"서울 은평구","month":"2026-10","total":78699,"zeroCount":2059,"depth":[2059,1380,202,0],"f":"seoul-ce691f","n":57,"cp":"hi-10510"},{"code":"17001","name":"중랑구립면목정보도서관","area":"서울 중랑구","month":"2026-10","total":115246,"zeroCount":5283,"depth":[5283,3783,691,122],"f":"seoul-66a2ee","n":63,"cp":"hi-17001"},{"code":"28600","name":"가평군 한석봉도서관","area":"경기 가평군","month":"2026-10","total":137121,"zeroCount":18399,"depth":[18399,17468,8128,3695],"f":"gyeonggi-56562d","n":114,"cp":"hi-28600"},{"code":"30300","name":"과천시정보과학도서관","area":"경기 과천시","month":"2026-10","total":381423,"zeroCount":48361,"depth":[48361,47048,41944,26294],"f":"gyeonggi-01644d","n":100,"cp":"hi-30300"},{"code":"18000","name":"광명시광명도서관","area":"경기 광명시","month":"2026-10","total":299036,"zeroCount":25656,"depth":[25656,19886,13871,1820],"f":"gyeonggi-573a18","n":84,"cp":"hi-18000"},{"code":"27900","name":"광주시립중앙도서관","area":"경기 광주시","month":"2026-10","total":324395,"zeroCount":80056,"depth":[80056,55485,41697,0],"f":"gyeonggi-0cde58","n":81,"cp":"hi-27900"},{"code":"28700","name":"구리시립 인창도서관","area":"경기 구리시","month":"2026-10","total":256005,"zeroCount":26519,"depth":[26519,22861,18949,7197],"f":"gyeonggi-659d68","n":83,"cp":"hi-28700"},{"code":"4000","name":"군포시중앙도서관","area":"경기 군포시","month":"2026-10","total":469941,"zeroCount":49494,"depth":[49494,41162,31100,7768],"f":"gyeonggi-9f6b14","n":93,"cp":"hi-4000"},{"code":"25600","name":"김포시장기도서관","area":"경기 김포시","month":"2026-10","total":187133,"zeroCount":24584,"depth":[24584,11618,0,0],"f":"gyeonggi-f48bd6","n":60,"cp":"hi-25600"},{"code":"23000","name":"남양주시 정약용도서관","area":"경기 남양주시","month":"2026-10","total":262274,"zeroCount":19683,"depth":[19683,17206,3895,265],"f":"gyeonggi-c918c9","n":62,"cp":"hi-23000"},{"code":"10900","name":"동두천시립도서관","area":"경기 동두천시","month":"2026-10","total":183082,"zeroCount":8953,"depth":[8953,5884,3962,1143],"f":"gyeonggi-834370","n":69,"cp":"hi-10900"},{"code":"25400","name":"시흥시 중앙도서관","area":"경기 시흥시","month":"2026-10","total":380523,"zeroCount":102868,"depth":[102868,100957,85464,25149],"f":"gyeonggi-791b49","n":94,"cp":"hi-25400"},{"code":"7000","name":"안산시 중앙도서관","area":"경기 안산시","month":"2026-10","total":329175,"zeroCount":28739,"depth":[28739,23700,12708,2707],"f":"gyeonggi-c82bd2","n":83,"cp":"hi-7000"},{"code":"4100","name":"안성시 중앙도서관","area":"경기 안성시","month":"2026-10","total":310225,"zeroCount":70644,"depth":[70644,49862,32567,12181],"f":"gyeonggi-76d315","n":108,"cp":"hi-4100"},{"code":"20003","name":"안양시립평촌도서관","area":"경기 안양시","month":"2026-10","total":191134,"zeroCount":13199,"depth":[13199,9124,5091,0],"f":"gyeonggi-1d9f4e","n":88,"cp":"hi-20003"},{"code":"9511","name":"양주시립옥정호수도서관","area":"경기 양주시","month":"2026-10","total":105676,"zeroCount":22506,"depth":[22506,21334,0,0],"f":"gyeonggi-1bcb26","n":49,"cp":"hi-9511"},{"code":"27500","name":"양평도서관","area":"경기 양평군","month":"2026-04","total":102966,"zeroCount":19806,"depth":[19806,9989,4938,982],"f":"gyeonggi-b9f83b","n":82,"cp":"hi-27500"},{"code":"25700","name":"여주시립여주도서관","area":"경기 여주시","month":"2026-10","total":210206,"zeroCount":24390,"depth":[24390,21111,10635,0],"f":"gyeonggi-7838dd","n":62,"cp":"hi-25700"},{"code":"11300","name":"연천군중앙도서관","area":"경기 연천군","month":"2026-10","total":149853,"zeroCount":22881,"depth":[22881,20718,13405,1526],"f":"gyeonggi-be2d73","n":85,"cp":"hi-11300"},{"code":"400","name":"오산시 중앙도서관","area":"경기 오산시","month":"2026-10","total":249180,"zeroCount":23035,"depth":[23035,19529,14557,304],"f":"gyeonggi-881269","n":100,"cp":"hi-400"},{"code":"300","name":"의왕시중앙도서관","area":"경기 의왕시","month":"2026-10","total":219982,"zeroCount":19464,"depth":[19464,14576,9131,0],"f":"gyeonggi-51428e","n":54,"cp":"hi-300"},{"code":"12802","name":"의정부정보도서관","area":"경기 의정부시","month":"2026-10","total":178244,"zeroCount":19853,"depth":[19853,18802,17186,10332],"f":"gyeonggi-163471","n":94,"cp":"hi-12802"},{"code":"7500","name":"이천시립도서관","area":"경기 이천시","month":"2026-10","total":241125,"zeroCount":26421,"depth":[26421,23378,21889,18683],"f":"gyeonggi-ff868c","n":105,"cp":"hi-7500"},{"code":"4900","name":"파주시중앙도서관","area":"경기 파주시","month":"2026-10","total":233928,"zeroCount":35912,"depth":[35912,29413,22598,15291],"f":"gyeonggi-8f3ec2","n":111,"cp":"hi-4900"},{"code":"12614","name":"평택시립배다리도서관","area":"경기 평택시","month":"2026-10","total":267105,"zeroCount":65702,"depth":[65702,60275,1,0],"f":"gyeonggi-ffa88b","n":84,"cp":"hi-12614"},{"code":"1500","name":"면암중앙도서관","area":"경기 포천시","month":"2026-10","total":136465,"zeroCount":18980,"depth":[18980,16721,10694,0],"f":"gyeonggi-736506","n":90,"cp":"hi-1500"},{"code":"32403","name":"하남시 나룰도서관","area":"경기 하남시","month":"2026-10","total":319757,"zeroCount":18241,"depth":[18241,15640,10353,0],"f":"gyeonggi-50b99b","n":50,"cp":"hi-32403"},{"code":"13200","name":"화성동탄중앙도서관","area":"경기 화성시","month":"2026-10","total":255893,"zeroCount":17803,"depth":[17803,7862,6512,0],"f":"gyeonggi-3adc60","n":79,"cp":"hi-13200"},{"code":"12803","name":"가재울도서관","area":"경기 의정부시","month":"2026-10","total":32172,"zeroCount":3352,"depth":[3352,3009,2,0],"f":"gyeonggi-163471","n":49,"cp":"hi-12803"},{"code":"31702","name":"경기도교육청의정부도서관","area":"경기 의정부시","month":"2026-10","total":200683,"zeroCount":40406,"depth":[40406,35089,31434,3450],"f":"gyeonggi-163471","n":57,"cp":"hi-31702"},{"code":"12800","name":"의정부과학도서관","area":"경기 의정부시","month":"2026-10","total":187752,"zeroCount":24462,"depth":[24462,23354,22101,0],"f":"gyeonggi-163471","n":68,"cp":"hi-12800"},{"code":"12804","name":"의정부미술도서관","area":"경기 의정부시","month":"2026-10","total":56198,"zeroCount":10523,"depth":[10523,5204,0,0],"f":"gyeonggi-163471","n":95,"cp":"hi-12804"},{"code":"12801","name":"의정부영어도서관","area":"경기 의정부시","month":"2026-10","total":58678,"zeroCount":3822,"depth":[3822,1153,960,0],"f":"gyeonggi-163471","n":72,"cp":"hi-12801"},{"code":"12821","name":"의정부음악도서관","area":"경기 의정부시","month":"2026-10","total":24312,"zeroCount":5139,"depth":[5139,3885,0,0],"f":"gyeonggi-163471","n":189,"cp":"hi-12821"},{"code":"31700","name":"경기도교육청중앙도서관","area":"경기 수원시","month":"2026-10","total":482856,"zeroCount":193238,"depth":[193238,145291,137286,86452],"f":"gyeonggi-8c1d82","n":104,"cp":"hi-31700"},{"code":"31701","name":"경기도교육청평생학습관","area":"경기 수원시","month":"2026-10","total":570320,"zeroCount":295873,"depth":[295873,238099,222340,0],"f":"gyeonggi-8c1d82","n":110,"cp":"hi-31701"},{"code":"1627","name":"수원시립광교푸른숲도서관","area":"경기 수원시","month":"2026-10","total":84729,"zeroCount":14206,"depth":[14206,4788,0,0],"f":"gyeonggi-8c1d82","n":55,"cp":"hi-1627"},{"code":"1622","name":"수원시립광교홍재도서관","area":"경기 수원시","month":"2026-10","total":170929,"zeroCount":35789,"depth":[35789,33429,30493,0],"f":"gyeonggi-8c1d82","n":53,"cp":"hi-1622"},{"code":"1618","name":"수원시립대추골도서관","area":"경기 수원시","month":"2026-10","total":139609,"zeroCount":29245,"depth":[29245,27090,24061,0],"f":"gyeonggi-8c1d82","n":52,"cp":"hi-1618"},{"code":"1629","name":"수원시립망포글빛도서관","area":"경기 수원시","month":"2026-10","total":72634,"zeroCount":10140,"depth":[10140,5130,0,0],"f":"gyeonggi-8c1d82","n":58,"cp":"hi-1629"},{"code":"1628","name":"수원시립매여울도서관","area":"경기 수원시","month":"2026-10","total":80475,"zeroCount":9836,"depth":[9836,4431,0,0],"f":"gyeonggi-8c1d82","n":65,"cp":"hi-1628"},{"code":"1604","name":"수원시립바른샘어린이도서관","area":"경기 수원시","month":"2026-10","total":114052,"zeroCount":1923,"depth":[1923,1800,1175,524],"f":"gyeonggi-8c1d82","n":71,"cp":"hi-1604"},{"code":"1613","name":"수원시립반달어린이도서관","area":"경기 수원시","month":"2026-10","total":27730,"zeroCount":1613,"depth":[1613,1280,972,0],"f":"gyeonggi-8c1d82","n":78,"cp":"hi-1613"},{"code":"1621","name":"수원시립버드내도서관","area":"경기 수원시","month":"2026-10","total":103626,"zeroCount":14235,"depth":[14235,11999,7178,0],"f":"gyeonggi-8c1d82","n":64,"cp":"hi-1621"},{"code":"1607","name":"수원시립북수원도서관","area":"경기 수원시","month":"2026-10","total":233081,"zeroCount":13121,"depth":[13121,11879,8584,3843],"f":"gyeonggi-8c1d82","n":74,"cp":"hi-1607"},{"code":"1606","name":"수원시립서수원지식정보도서관","area":"경기 수원시","month":"2026-10","total":219158,"zeroCount":17127,"depth":[17127,15780,12262,4900],"f":"gyeonggi-8c1d82","n":68,"cp":"hi-1606"},{"code":"1603","name":"수원시립슬기샘어린이도서관","area":"경기 수원시","month":"2026-10","total":113926,"zeroCount":3962,"depth":[3962,2856,1991,911],"f":"gyeonggi-8c1d82","n":63,"cp":"hi-1603"},{"code":"1602","name":"수원시립영통도서관","area":"경기 수원시","month":"2026-10","total":242893,"zeroCount":42767,"depth":[42767,41815,40538,35012],"f":"gyeonggi-8c1d82","n":97,"cp":"hi-1602"},{"code":"1624","name":"수원시립일월도서관","area":"경기 수원시","month":"2026-10","total":108093,"zeroCount":7171,"depth":[7171,5873,4077,0],"f":"gyeonggi-8c1d82","n":64,"cp":"hi-1624"},{"code":"1601","name":"수원시립중앙도서관","area":"경기 수원시","month":"2026-10","total":222379,"zeroCount":37181,"depth":[37181,36213,33821,24230],"f":"gyeonggi-8c1d82","n":89,"cp":"hi-1601"},{"code":"1605","name":"수원시립지혜샘어린이도서관","area":"경기 수원시","month":"2026-10","total":112468,"zeroCount":2606,"depth":[2606,2516,2062,1031],"f":"gyeonggi-8c1d82","n":68,"cp":"hi-1605"},{"code":"1620","name":"수원시립창룡도서관","area":"경기 수원시","month":"2026-10","total":106467,"zeroCount":11150,"depth":[11150,8608,5835,0],"f":"gyeonggi-8c1d82","n":58,"cp":"hi-1620"},{"code":"1608","name":"수원시립태장마루도서관","area":"경기 수원시","month":"2026-10","total":151793,"zeroCount":12642,"depth":[12642,10774,5346,0],"f":"gyeonggi-8c1d82","n":62,"cp":"hi-1608"},{"code":"1619","name":"수원시립한림도서관","area":"경기 수원시","month":"2026-10","total":97349,"zeroCount":8523,"depth":[8523,6899,5325,0],"f":"gyeonggi-8c1d82","n":60,"cp":"hi-1619"},{"code":"1611","name":"수원시립한아름도서관","area":"경기 수원시","month":"2026-10","total":39435,"zeroCount":758,"depth":[758,630,445,0],"f":"gyeonggi-8c1d82","n":68,"cp":"hi-1611"},{"code":"1623","name":"수원시립호매실도서관","area":"경기 수원시","month":"2026-10","total":152488,"zeroCount":30923,"depth":[30923,21571,19456,0],"f":"gyeonggi-8c1d82","n":78,"cp":"hi-1623"},{"code":"1626","name":"수원시립화서다산도서관","area":"경기 수원시","month":"2026-10","total":95186,"zeroCount":6006,"depth":[6006,4658,2426,0],"f":"gyeonggi-8c1d82","n":62,"cp":"hi-1626"},{"code":"1615","name":"수원시립희망샘도서관","area":"경기 수원시","month":"2026-10","total":34689,"zeroCount":3197,"depth":[3197,2587,1723,0],"f":"gyeonggi-8c1d82","n":73,"cp":"hi-1615"},{"code":"10504","name":"구립증산도서관","area":"서울 은평구","month":"2026-10","total":79621,"zeroCount":2521,"depth":[2521,1394,932,0],"f":"seoul-ce691f","n":94,"cp":"hi-10504"},{"code":"31506","name":"고운남측도서관","area":"세종","month":"2026-11","total":40697,"zeroCount":1594,"depth":[1594,1386,0,0],"f":"sejong-210a87","n":51,"cp":"hi-31506"},{"code":"31505","name":"고운동도서관","area":"세종","month":"2026-11","total":49483,"zeroCount":3978,"depth":[3978,3822,0,0],"f":"sejong-210a87","n":45,"cp":"hi-31505"},{"code":"31524","name":"나성동도서관","area":"세종","month":"2026-11","total":42042,"zeroCount":3115,"depth":[3115,0,0,0],"f":"sejong-210a87","n":46,"cp":"hi-31524"},{"code":"31511","name":"다정동도서관","area":"세종","month":"2026-11","total":51083,"zeroCount":3811,"depth":[3811,2450,0,0],"f":"sejong-210a87","n":50,"cp":"hi-31511"},{"code":"31509","name":"대평동도서관","area":"세종","month":"2026-11","total":51562,"zeroCount":2945,"depth":[2945,2557,0,0],"f":"sejong-210a87","n":54,"cp":"hi-31509"},{"code":"31502","name":"도담동도서관","area":"세종","month":"2026-11","total":48833,"zeroCount":2114,"depth":[2114,1746,1086,0],"f":"sejong-210a87","n":51,"cp":"hi-31502"},{"code":"31513","name":"반곡동도서관","area":"세종","month":"2026-11","total":39930,"zeroCount":3560,"depth":[3560,0,0,0],"f":"sejong-210a87","n":61,"cp":"hi-31513"},{"code":"31507","name":"보람동도서관","area":"세종","month":"2026-11","total":56391,"zeroCount":5160,"depth":[5160,4834,0,0],"f":"sejong-210a87","n":45,"cp":"hi-31507"},{"code":"31508","name":"새롬동도서관","area":"세종","month":"2026-11","total":59277,"zeroCount":2124,"depth":[2124,1755,0,0],"f":"sejong-210a87","n":52,"cp":"hi-31508"},{"code":"12100","name":"세종시교육청교육문화원 학습관자료실","area":"세종","month":"2026-11","total":177813,"zeroCount":40700,"depth":[40700,26097,21408,18152],"f":"sejong-210a87","n":72,"cp":"hi-12100"},{"code":"31510","name":"소담동도서관","area":"세종","month":"2026-11","total":63925,"zeroCount":4619,"depth":[4619,4311,0,0],"f":"sejong-210a87","n":48,"cp":"hi-31510"},{"code":"31503","name":"아름동도서관","area":"세종","month":"2026-11","total":64993,"zeroCount":4042,"depth":[4042,3818,795,0],"f":"sejong-210a87","n":47,"cp":"hi-31503"},{"code":"31504","name":"종촌동도서관","area":"세종","month":"2026-11","total":58362,"zeroCount":1430,"depth":[1430,1345,277,0],"f":"sejong-210a87","n":53,"cp":"hi-31504"},{"code":"31501","name":"한솔동도서관","area":"세종","month":"2026-11","total":34984,"zeroCount":613,"depth":[613,386,232,0],"f":"sejong-210a87","n":70,"cp":"hi-31501"},{"code":"31512","name":"해밀동도서관","area":"세종","month":"2026-11","total":39172,"zeroCount":2828,"depth":[2828,362,0,0],"f":"sejong-210a87","n":46,"cp":"hi-31512"},{"code":"13025","name":"익산시립금마도서관","area":"전북 익산시","month":"2026-11","total":14146,"zeroCount":2450,"depth":[2450,1585,0,0],"f":"jeonbuk-aefd1c","n":48,"cp":"hi-13025"},{"code":"13000","name":"익산시립마동도서관","area":"전북 익산시","month":"2026-11","total":215401,"zeroCount":23859,"depth":[23859,19312,9209,1512],"f":"jeonbuk-aefd1c","n":88,"cp":"hi-13000"},{"code":"13004","name":"익산시립모현도서관","area":"전북 익산시","month":"2026-11","total":207500,"zeroCount":37323,"depth":[37323,27866,9938,1651],"f":"jeonbuk-aefd1c","n":61,"cp":"hi-13004"},{"code":"13008","name":"익산시립부송도서관","area":"전북 익산시","month":"2026-11","total":112275,"zeroCount":8730,"depth":[8730,6552,3321,0],"f":"jeonbuk-aefd1c","n":54,"cp":"hi-13008"},{"code":"13003","name":"익산시립영등도서관","area":"전북 익산시","month":"2026-11","total":168681,"zeroCount":20415,"depth":[20415,17770,3173,393],"f":"jeonbuk-aefd1c","n":60,"cp":"hi-13003"},{"code":"13030","name":"익산시립유천도서관","area":"전북 익산시","month":"2026-11","total":35616,"zeroCount":3877,"depth":[3877,217,0,0],"f":"jeonbuk-aefd1c","n":49,"cp":"hi-13030"},{"code":"13020","name":"익산시립황등도서관","area":"전북 익산시","month":"2026-11","total":29002,"zeroCount":2539,"depth":[2539,1522,431,0],"f":"jeonbuk-aefd1c","n":54,"cp":"hi-13020"},{"code":"33404","name":"전북특별자치도교육청 익산학생교육문화관 함열분관","area":"전북 익산시","month":"2026-11","total":92573,"zeroCount":30088,"depth":[30088,27372,23082,0],"f":"jeonbuk-aefd1c","n":78,"cp":"hi-33404"},{"code":"33400","name":"전북특별자치도교육청 전주학생교육문화관","area":"전북 전주시","month":"2026-11","total":231160,"zeroCount":29033,"depth":[29033,23669,16443,7071],"f":"jeonbuk-b13ada","n":59,"cp":"hi-33400"},{"code":"2502","name":"전주시 건지도서관","area":"전북 전주시","month":"2026-11","total":68639,"zeroCount":3662,"depth":[3662,3095,2578,0],"f":"jeonbuk-b13ada","n":52,"cp":"hi-2502"},{"code":"2507","name":"전주시 금암도서관","area":"전북 전주시","month":"2026-11","total":156901,"zeroCount":7987,"depth":[7987,7329,6172,917],"f":"jeonbuk-b13ada","n":53,"cp":"hi-2507"},{"code":"2505","name":"전주시 서신도서관","area":"전북 전주시","month":"2026-11","total":143093,"zeroCount":5063,"depth":[5063,3796,3609,0],"f":"jeonbuk-b13ada","n":54,"cp":"hi-2505"},{"code":"2506","name":"전주시 송천도서관","area":"전북 전주시","month":"2026-11","total":139330,"zeroCount":5665,"depth":[5665,4585,3703,1046],"f":"jeonbuk-b13ada","n":54,"cp":"hi-2506"},{"code":"2501","name":"전주시 아중도서관","area":"전북 전주시","month":"2026-11","total":97131,"zeroCount":3209,"depth":[3209,2801,2312,0],"f":"jeonbuk-b13ada","n":55,"cp":"hi-2501"},{"code":"2500","name":"전주시 완산도서관","area":"전북 전주시","month":"2026-11","total":255833,"zeroCount":65102,"depth":[65102,61901,51147,2258],"f":"jeonbuk-b13ada","n":86,"cp":"hi-2500"},{"code":"2508","name":"전주시 인후도서관","area":"전북 전주시","month":"2026-11","total":110626,"zeroCount":4369,"depth":[4369,3537,2935,414],"f":"jeonbuk-b13ada","n":55,"cp":"hi-2508"},{"code":"2509","name":"전주시 쪽구름도서관","area":"전북 전주시","month":"2026-11","total":75816,"zeroCount":6241,"depth":[6241,3505,2991,0],"f":"jeonbuk-b13ada","n":58,"cp":"hi-2509"},{"code":"2503","name":"전주시 평화도서관","area":"전북 전주시","month":"2026-11","total":106169,"zeroCount":6947,"depth":[6947,6689,5572,0],"f":"jeonbuk-b13ada","n":62,"cp":"hi-2503"},{"code":"2510","name":"전주시 효자도서관","area":"전북 전주시","month":"2026-11","total":77097,"zeroCount":2246,"depth":[2246,1535,1152,0],"f":"jeonbuk-b13ada","n":52,"cp":"hi-2510"},{"code":"2511","name":"전주시립도서관 꽃심","area":"전북 전주시","month":"2026-11","total":87015,"zeroCount":28836,"depth":[28836,16544,0,0],"f":"jeonbuk-b13ada","n":62,"cp":"hi-2511"},{"code":"31705","name":"경기도교육청여주가남도서관","area":"경기 여주시","month":"2026-11","total":135166,"zeroCount":27576,"depth":[27576,22134,16793,13152],"f":"gyeonggi-7838dd","n":66,"cp":"hi-31705"},{"code":"31706","name":"경기도교육청포천도서관","area":"경기 포천시","month":"2026-11","total":143495,"zeroCount":30232,"depth":[30232,24863,19432,12555],"f":"gyeonggi-736506","n":60,"cp":"hi-31706"},{"code":"12723","name":"전남광주통합특별시교육청영암도서관","area":"전남 영암군","month":"2026-11","total":117361,"zeroCount":27004,"depth":[27004,21003,17485,11902],"f":"jeonnam-0d3cda","n":69,"cp":"hi-12723"},{"code":"29505","name":"경상북도교육청 안동도서관 풍산분관","area":"경북 안동시","month":"2026-11","total":86048,"zeroCount":16930,"depth":[16930,14691,13914,9852],"f":"gyeongbuk-bceb30","n":75,"cp":"hi-29505"},{"code":"26103","name":"아산시 둔포도서관","area":"충남 아산시","month":"2026-11","total":113861,"zeroCount":17786,"depth":[17786,16185,12922,9598],"f":"chungnam-0e3978","n":68,"cp":"hi-26103"},{"code":"29503","name":"경상북도교육청 안동도서관","area":"경북 안동시","month":"2026-11","total":204369,"zeroCount":18777,"depth":[18777,13570,11979,9064],"f":"gyeongbuk-bceb30","n":71,"cp":"hi-29503"},{"code":"1205","name":"동대문구답십리도서관","area":"서울 동대문구","month":"2026-11","total":116663,"zeroCount":4665,"depth":[4665,3583,1430,0],"f":"seoul-dc7cd2","n":63,"cp":"hi-1205"},{"code":"1224","name":"동대문책마당도서관","area":"서울 동대문구","month":"2026-11","total":21344,"zeroCount":5178,"depth":[5178,5059,0,0],"f":"seoul-dc7cd2","n":54,"cp":"hi-1224"},{"code":"1226","name":"배봉산 숲속도서관","area":"서울 동대문구","month":"2026-11","total":21029,"zeroCount":995,"depth":[995,165,0,0],"f":"seoul-dc7cd2","n":45,"cp":"hi-1226"},{"code":"4709","name":"서울특별시교육청동대문도서관","area":"서울 동대문구","month":"2026-11","total":349544,"zeroCount":13221,"depth":[13221,11176,7473,2100],"f":"seoul-dc7cd2","n":43,"cp":"hi-4709"},{"code":"1201","name":"장안어린이도서관","area":"서울 동대문구","month":"2026-11","total":44379,"zeroCount":1574,"depth":[1574,187,77,0],"f":"seoul-dc7cd2","n":46,"cp":"hi-1201"},{"code":"1231","name":"제기동감초마을 현진건기념도서관","area":"서울 동대문구","month":"2026-11","total":14936,"zeroCount":227,"depth":[227,0,0,0],"f":"seoul-dc7cd2","n":44,"cp":"hi-1231"},{"code":"1209","name":"휘경어린이도서관","area":"서울 동대문구","month":"2026-11","total":37988,"zeroCount":3285,"depth":[3285,2212,1180,0],"f":"seoul-dc7cd2","n":44,"cp":"hi-1209"},{"code":"1228","name":"휘경행복도서관","area":"서울 동대문구","month":"2026-11","total":24701,"zeroCount":2056,"depth":[2056,0,0,0],"f":"seoul-dc7cd2","n":44,"cp":"hi-1228"},{"code":"5309","name":"광진어린이영어도서관","area":"서울 광진구","month":"2026-11","total":20051,"zeroCount":3272,"depth":[3272,0,0,0],"f":"seoul-95802d","n":63,"cp":"hi-5309"},{"code":"5303","name":"구의제3동도서관","area":"서울 광진구","month":"2026-11","total":25852,"zeroCount":1210,"depth":[1210,823,21,0],"f":"seoul-95802d","n":53,"cp":"hi-5303"},{"code":"5306","name":"군자동도서관","area":"서울 광진구","month":"2026-11","total":20169,"zeroCount":943,"depth":[943,0,0,0],"f":"seoul-95802d","n":49,"cp":"hi-5306"},{"code":"5308","name":"아차산숲속도서관","area":"서울 광진구","month":"2026-11","total":12988,"zeroCount":702,"depth":[702,0,0,0],"f":"seoul-95802d","n":52,"cp":"hi-5308"},{"code":"5302","name":"자양제4동도서관","area":"서울 광진구","month":"2026-11","total":20343,"zeroCount":360,"depth":[360,96,21,0],"f":"seoul-95802d","n":46,"cp":"hi-5302"},{"code":"5305","name":"자양한강도서관","area":"서울 광진구","month":"2026-11","total":71389,"zeroCount":2296,"depth":[2296,469,0,0],"f":"seoul-95802d","n":51,"cp":"hi-5305"},{"code":"5301","name":"중곡문화체육센터도서관","area":"서울 광진구","month":"2026-11","total":75791,"zeroCount":1227,"depth":[1227,356,127,0],"f":"seoul-95802d","n":53,"cp":"hi-5301"},{"code":"25934","name":"공릉행복도서관","area":"서울 노원구","month":"2026-11","total":21215,"zeroCount":1183,"depth":[1183,1103,663,0],"f":"seoul-11fd83","n":59,"cp":"hi-25934"},{"code":"25901","name":"노원어린이도서관","area":"서울 노원구","month":"2026-11","total":87484,"zeroCount":4991,"depth":[4991,4365,2774,239],"f":"seoul-11fd83","n":66,"cp":"hi-25901"},{"code":"25904","name":"불암도서관","area":"서울 노원구","month":"2026-11","total":72932,"zeroCount":5580,"depth":[5580,3150,0,0],"f":"seoul-11fd83","n":53,"cp":"hi-25904"},{"code":"25903","name":"상계도서관","area":"서울 노원구","month":"2026-11","total":109843,"zeroCount":5616,"depth":[5616,3856,2287,0],"f":"seoul-11fd83","n":63,"cp":"hi-25903"},{"code":"4719","name":"서울특별시교육청노원평생학습관","area":"서울 노원구","month":"2026-11","total":358096,"zeroCount":7821,"depth":[7821,6332,4192,1710],"f":"seoul-11fd83","n":40,"cp":"hi-4719"},{"code":"25902","name":"월계도서관","area":"서울 노원구","month":"2026-11","total":147027,"zeroCount":14823,"depth":[14823,11263,8175,0],"f":"seoul-11fd83","n":58,"cp":"hi-25902"},{"code":"25935","name":"월계어린이도서관","area":"서울 노원구","month":"2026-11","total":20114,"zeroCount":1057,"depth":[1057,1016,0,0],"f":"seoul-11fd83","n":53,"cp":"hi-25935"},{"code":"25936","name":"하계어린이도서관","area":"서울 노원구","month":"2026-11","total":11632,"zeroCount":286,"depth":[286,0,0,0],"f":"seoul-11fd83","n":55,"cp":"hi-25936"},{"code":"25909","name":"한내지혜의숲도서관","area":"서울 노원구","month":"2026-11","total":25633,"zeroCount":991,"depth":[991,975,590,0],"f":"seoul-11fd83","n":51,"cp":"hi-25909"},{"code":"25931","name":"향기나무도서관","area":"서울 노원구","month":"2026-11","total":16131,"zeroCount":4080,"depth":[4080,3796,0,0],"f":"seoul-11fd83","n":63,"cp":"hi-25931"},{"code":"25905","name":"화랑도서관","area":"서울 노원구","month":"2026-11","total":64352,"zeroCount":4850,"depth":[4850,3347,2743,0],"f":"seoul-11fd83","n":53,"cp":"hi-25905"},{"code":"4416","name":"방배도서관","area":"서울 서초구","month":"2026-11","total":23364,"zeroCount":930,"depth":[930,835,54,19],"f":"seoul-a0351b","n":65,"cp":"hi-4416"},{"code":"4404","name":"서이도서관","area":"서울 서초구","month":"2026-11","total":28775,"zeroCount":2253,"depth":[2253,1506,746,465],"f":"seoul-a0351b","n":55,"cp":"hi-4404"},{"code":"4422","name":"서초구립내곡도서관","area":"서울 서초구","month":"2026-11","total":85177,"zeroCount":8764,"depth":[8764,4251,0,0],"f":"seoul-a0351b","n":71,"cp":"hi-4422"},{"code":"4429","name":"서초구립방배숲환경도서관","area":"서울 서초구","month":"2026-11","total":50415,"zeroCount":7585,"depth":[7585,0,0,0],"f":"seoul-a0351b","n":45,"cp":"hi-4429"},{"code":"4424","name":"서초구립양재도서관","area":"서울 서초구","month":"2026-11","total":89737,"zeroCount":9047,"depth":[9047,5625,0,0],"f":"seoul-a0351b","n":49,"cp":"hi-4424"},{"code":"4430","name":"서초구립우면도서관","area":"서울 서초구","month":"2026-11","total":22759,"zeroCount":8,"depth":[8,0,0,0],"f":"seoul-a0351b","n":8,"cp":"hi-4430"},{"code":"4423","name":"서초그림책도서관","area":"서울 서초구","month":"2026-11","total":17697,"zeroCount":978,"depth":[978,656,0,0],"f":"seoul-a0351b","n":48,"cp":"hi-4423"},{"code":"4421","name":"서초어린이도서관","area":"서울 서초구","month":"2017-07","total":101738,"zeroCount":51150,"depth":[51150,51150,50135,16111],"f":"seoul-a0351b","n":65,"cp":"hi-4421"},{"code":"4425","name":"서초청소년도서관","area":"서울 서초구","month":"2026-11","total":40798,"zeroCount":2527,"depth":[2527,815,0,0],"f":"seoul-a0351b","n":47,"cp":"hi-4425"},{"code":"4407","name":"잠원도서관","area":"서울 서초구","month":"2026-11","total":32418,"zeroCount":1326,"depth":[1326,1269,242,201],"f":"seoul-a0351b","n":53,"cp":"hi-4407"},{"code":"115","name":"글빛도서관","area":"서울 성북구","month":"2026-11","total":30260,"zeroCount":436,"depth":[436,229,0,0],"f":"seoul-ac3b30","n":52,"cp":"hi-115"},{"code":"106","name":"달빛마루도서관","area":"서울 성북구","month":"2026-11","total":54803,"zeroCount":1010,"depth":[1010,746,475,0],"f":"seoul-ac3b30","n":52,"cp":"hi-106"},{"code":"104","name":"석관동미리내도서관","area":"서울 성북구","month":"2026-11","total":36154,"zeroCount":749,"depth":[749,670,576,0],"f":"seoul-ac3b30","n":49,"cp":"hi-104"},{"code":"114","name":"성북길빛도서관","area":"서울 성북구","month":"2026-11","total":40609,"zeroCount":2010,"depth":[2010,1669,0,0],"f":"seoul-ac3b30","n":46,"cp":"hi-114"},{"code":"102","name":"아리랑도서관","area":"서울 성북구","month":"2026-11","total":126061,"zeroCount":7375,"depth":[7375,4680,982,175],"f":"seoul-ac3b30","n":58,"cp":"hi-102"},{"code":"110","name":"아리랑어린이도서관","area":"서울 성북구","month":"2026-11","total":22770,"zeroCount":3966,"depth":[3966,3323,0,0],"f":"seoul-ac3b30","n":49,"cp":"hi-110"},{"code":"109","name":"월곡꿈그림도서관","area":"서울 성북구","month":"2026-11","total":21316,"zeroCount":4174,"depth":[4174,3903,0,0],"f":"seoul-ac3b30","n":58,"cp":"hi-109"},{"code":"113","name":"장위행복누림도서관","area":"서울 성북구","month":"2026-11","total":20561,"zeroCount":1427,"depth":[1427,1074,0,0],"f":"seoul-ac3b30","n":53,"cp":"hi-113"},{"code":"105","name":"정릉도서관","area":"서울 성북구","month":"2026-11","total":33233,"zeroCount":1020,"depth":[1020,947,828,0],"f":"seoul-ac3b30","n":44,"cp":"hi-105"},{"code":"108","name":"종암동새날도서관","area":"서울 성북구","month":"2026-11","total":42986,"zeroCount":965,"depth":[965,781,322,0],"f":"seoul-ac3b30","n":62,"cp":"hi-108"},{"code":"107","name":"청수도서관","area":"서울 성북구","month":"2026-11","total":40950,"zeroCount":921,"depth":[921,669,190,0],"f":"seoul-ac3b30","n":67,"cp":"hi-107"},{"code":"101","name":"해오름도서관","area":"서울 성북구","month":"2026-11","total":32468,"zeroCount":545,"depth":[545,485,114,0],"f":"seoul-ac3b30","n":48,"cp":"hi-101"},{"code":"10519","name":"구립구산동도서관마을","area":"서울 은평구","month":"2026-11","total":76875,"zeroCount":1571,"depth":[1571,860,275,0],"f":"seoul-ce691f","n":57,"cp":"hi-10519"},{"code":"10520","name":"구립내를건너서숲으로도서관","area":"서울 은평구","month":"2026-11","total":70255,"zeroCount":6073,"depth":[6073,4781,0,0],"f":"seoul-ce691f","n":46,"cp":"hi-10520"},{"code":"10506","name":"구립상림도서관","area":"서울 은평구","month":"2026-11","total":45609,"zeroCount":1881,"depth":[1881,1028,557,0],"f":"seoul-ce691f","n":50,"cp":"hi-10506"},{"code":"10521","name":"구립은뜨락도서관","area":"서울 은평구","month":"2026-11","total":50195,"zeroCount":6379,"depth":[6379,5482,0,0],"f":"seoul-ce691f","n":46,"cp":"hi-10521"},{"code":"10505","name":"구립응암도서관","area":"서울 은평구","month":"2026-11","total":56524,"zeroCount":1665,"depth":[1665,1332,375,0],"f":"seoul-ce691f","n":60,"cp":"hi-10505"},{"code":"10500","name":"은평구립도서관","area":"서울 은평구","month":"2026-11","total":260182,"zeroCount":26519,"depth":[26519,19123,11930,2191],"f":"seoul-ce691f","n":77,"cp":"hi-10500"},{"code":"4714","name":"서울특별시교육청서울시립어린이도서관","area":"서울 종로구","month":"2026-11","total":245032,"zeroCount":6796,"depth":[6796,6318,3098,1007],"f":"seoul-71d9dd","n":55,"cp":"hi-4714"},{"code":"4718","name":"서울특별시교육청종로도서관","area":"서울 종로구","month":"2026-11","total":325316,"zeroCount":23649,"depth":[23649,19591,12390,4723],"f":"seoul-71d9dd","n":63,"cp":"hi-4718"},{"code":"4542","name":"강남구립개포하늘꿈도서관","area":"서울 강남구","month":"2026-11","total":41965,"zeroCount":272,"depth":[272,0,0,0],"f":"seoul-d578c8","n":44,"cp":"hi-4542"},{"code":"4502","name":"강남구립논현도서관","area":"서울 강남구","month":"2026-11","total":50109,"zeroCount":1138,"depth":[1134,251,47,21],"f":"seoul-d578c8","n":51,"cp":"hi-4502"},{"code":"4544","name":"강남구립논현문화마루도서관","area":"서울 강남구","month":"2026-11","total":28532,"zeroCount":400,"depth":[400,0,0,0],"f":"seoul-d578c8","n":80,"cp":"hi-4544"},{"code":"4504","name":"강남구립대치도서관","area":"서울 강남구","month":"2026-11","total":59841,"zeroCount":1443,"depth":[1442,402,33,23],"f":"seoul-d578c8","n":46,"cp":"hi-4504"},{"code":"4500","name":"강남구립도곡정보문화도서관","area":"서울 강남구","month":"2026-11","total":133835,"zeroCount":6439,"depth":[6438,4916,1,0],"f":"seoul-d578c8","n":53,"cp":"hi-4500"},{"code":"4529","name":"강남구립못골도서관","area":"서울 강남구","month":"2026-11","total":79667,"zeroCount":2535,"depth":[2535,1309,0,0],"f":"seoul-d578c8","n":59,"cp":"hi-4529"},{"code":"4528","name":"강남구립못골한옥어린이도서관","area":"서울 강남구","month":"2026-11","total":36287,"zeroCount":3333,"depth":[3311,2305,0,0],"f":"seoul-d578c8","n":50,"cp":"hi-4528"},{"code":"4515","name":"강남구립역삼도서관","area":"서울 강남구","month":"2026-11","total":39074,"zeroCount":760,"depth":[758,650,25,0],"f":"seoul-d578c8","n":49,"cp":"hi-4515"},{"code":"4517","name":"강남구립역삼푸른솔도서관","area":"서울 강남구","month":"2026-11","total":39125,"zeroCount":928,"depth":[927,409,3,0],"f":"seoul-d578c8","n":49,"cp":"hi-4517"},{"code":"4516","name":"강남구립열린도서관","area":"서울 강남구","month":"2026-11","total":40208,"zeroCount":2311,"depth":[2311,2239,8,0],"f":"seoul-d578c8","n":46,"cp":"hi-4516"},{"code":"4533","name":"강남구립일원라온영어도서관","area":"서울 강남구","month":"2026-11","total":29974,"zeroCount":865,"depth":[864,0,0,0],"f":"seoul-d578c8","n":59,"cp":"hi-4533"},{"code":"4514","name":"강남구립정다운도서관","area":"서울 강남구","month":"2026-11","total":45651,"zeroCount":1601,"depth":[1601,659,264,71],"f":"seoul-d578c8","n":47,"cp":"hi-4514"},{"code":"4513","name":"강남구립즐거운도서관","area":"서울 강남구","month":"2026-11","total":36397,"zeroCount":1004,"depth":[1003,371,74,11],"f":"seoul-d578c8","n":50,"cp":"hi-4513"},{"code":"4511","name":"강남구립청담도서관","area":"서울 강남구","month":"2026-11","total":34556,"zeroCount":933,"depth":[933,313,50,40],"f":"seoul-d578c8","n":50,"cp":"hi-4511"},{"code":"4505","name":"강남구립행복한도서관","area":"서울 강남구","month":"2026-11","total":45796,"zeroCount":1380,"depth":[1380,938,29,0],"f":"seoul-d578c8","n":51,"cp":"hi-4505"},{"code":"4703","name":"서울특별시교육청개포도서관","area":"서울 강남구","month":"2026-11","total":325885,"zeroCount":41341,"depth":[22831,14379,12234,8351],"f":"seoul-d578c8","n":76,"cp":"hi-4703"},{"code":"26504","name":"강동구립강일도서관","area":"서울 강동구","month":"2026-11","total":108620,"zeroCount":13276,"depth":[10396,5525,2063,0],"f":"seoul-91bf00","n":79,"cp":"hi-26504"},{"code":"26507","name":"강동구립둔촌도서관","area":"서울 강동구","month":"2026-11","total":60352,"zeroCount":14894,"depth":[9559,3043,0,0],"f":"seoul-91bf00","n":71,"cp":"hi-26507"},{"code":"26500","name":"강동구립성내도서관","area":"서울 강동구","month":"2026-11","total":97308,"zeroCount":10470,"depth":[8983,5172,1928,0],"f":"seoul-91bf00","n":80,"cp":"hi-26500"},{"code":"26505","name":"강동구립암사도서관","area":"서울 강동구","month":"2026-11","total":111030,"zeroCount":12810,"depth":[9349,5725,2383,0],"f":"seoul-91bf00","n":79,"cp":"hi-26505"},{"code":"26506","name":"강동구립천호도서관","area":"서울 강동구","month":"2026-11","total":68700,"zeroCount":9615,"depth":[8371,4728,0,0],"f":"seoul-91bf00","n":78,"cp":"hi-26506"},{"code":"26501","name":"강동구립해공도서관","area":"서울 강동구","month":"2026-11","total":108215,"zeroCount":15711,"depth":[10537,6573,3233,0],"f":"seoul-91bf00","n":77,"cp":"hi-26501"},{"code":"26532","name":"강동숲속도서관","area":"서울 강동구","month":"2026-11","total":148411,"zeroCount":80024,"depth":[80023,0,0,0],"f":"seoul-91bf00","n":53,"cp":"hi-26532"},{"code":"4701","name":"서울특별시교육청강동도서관","area":"서울 강동구","month":"2026-11","total":323354,"zeroCount":24941,"depth":[11881,9478,7725,2626],"f":"seoul-91bf00","n":77,"cp":"hi-4701"},{"code":"4724","name":"서울특별시교육청강서도서관가양관","area":"서울 강동구","month":"2026-11","total":39749,"zeroCount":7551,"depth":[7551,0,0,0],"f":"seoul-91bf00","n":44,"cp":"hi-4724"},{"code":"4704","name":"서울특별시교육청고덕평생학습관","area":"서울 강동구","month":"2026-11","total":324817,"zeroCount":25991,"depth":[7911,6909,4975,1326],"f":"seoul-91bf00","n":79,"cp":"hi-4704"},{"code":"10801","name":"강북청소년문화정보도서관","area":"서울 강북구","month":"2026-11","total":44464,"zeroCount":2732,"depth":[2675,1528,898,0],"f":"seoul-95e50a","n":67,"cp":"hi-10801"},{"code":"10809","name":"미아문화정보도서관","area":"서울 강북구","month":"2026-11","total":39018,"zeroCount":1890,"depth":[1859,1396,1115,0],"f":"seoul-95e50a","n":52,"cp":"hi-10809"},{"code":"10819","name":"삼각산어린이도서관","area":"서울 강북구","month":"2026-11","total":31870,"zeroCount":1577,"depth":[1577,898,0,0],"f":"seoul-95e50a","n":45,"cp":"hi-10819"},{"code":"10802","name":"솔샘문화정보도서관","area":"서울 강북구","month":"2026-11","total":52995,"zeroCount":1109,"depth":[1103,758,636,0],"f":"seoul-95e50a","n":61,"cp":"hi-10802"},{"code":"10820","name":"송중문화정보도서관","area":"서울 강북구","month":"2026-11","total":2573,"zeroCount":1155,"depth":[1153,874,871,0],"f":"seoul-95e50a","n":51,"cp":"hi-10820"},{"code":"10816","name":"수유문화정보도서관","area":"서울 강북구","month":"2026-11","total":38974,"zeroCount":1081,"depth":[1034,730,355,0],"f":"seoul-95e50a","n":57,"cp":"hi-10816"},{"code":"6001","name":"강서구립가양도서관","area":"서울 강서구","month":"2026-11","total":73722,"zeroCount":1993,"depth":[1977,0,0,0],"f":"seoul-c5003b","n":46,"cp":"hi-6001"},{"code":"6002","name":"강서구립곰달래도서관","area":"서울 강서구","month":"2026-11","total":84240,"zeroCount":6268,"depth":[6263,0,0,0],"f":"seoul-c5003b","n":52,"cp":"hi-6002"},{"code":"6007","name":"강서구립길꽃어린이도서관","area":"서울 강서구","month":"2026-11","total":82051,"zeroCount":1982,"depth":[970,0,0,0],"f":"seoul-c5003b","n":77,"cp":"hi-6007"},{"code":"6008","name":"강서구립꿈꾸는어린이도서관","area":"서울 강서구","month":"2026-11","total":81052,"zeroCount":2681,"depth":[1712,0,0,0],"f":"seoul-c5003b","n":52,"cp":"hi-6008"},{"code":"6003","name":"강서구립우장산숲속도서관","area":"서울 강서구","month":"2026-11","total":69428,"zeroCount":1642,"depth":[1641,0,0,0],"f":"seoul-c5003b","n":57,"cp":"hi-6003"},{"code":"6009","name":"강서구립푸른들청소년도서관","area":"서울 강서구","month":"2026-11","total":77661,"zeroCount":3827,"depth":[3607,0,0,0],"f":"seoul-c5003b","n":57,"cp":"hi-6009"},{"code":"6004","name":"강서영어도서관","area":"서울 강서구","month":"2026-11","total":56378,"zeroCount":6856,"depth":[6851,0,0,0],"f":"seoul-c5003b","n":62,"cp":"hi-6004"},{"code":"4702","name":"서울특별시교육청강서도서관","area":"서울 강서구","month":"2026-11","total":336072,"zeroCount":26671,"depth":[11563,9584,7368,2194],"f":"seoul-c5003b","n":66,"cp":"hi-4702"},{"code":"7302","name":"글빛정보도서관","area":"서울 관악구","month":"2026-11","total":83784,"zeroCount":6122,"depth":[5498,3583,1160,409],"f":"seoul-9fca7a","n":45,"cp":"hi-7302"},{"code":"7303","name":"은천동작은도서관","area":"서울 관악구","month":"2026-11","total":53422,"zeroCount":2702,"depth":[2695,1319,209,0],"f":"seoul-9fca7a","n":49,"cp":"hi-7303"},{"code":"7304","name":"조원도서관","area":"서울 관악구","month":"2026-11","total":62312,"zeroCount":4799,"depth":[4208,1796,411,0],"f":"seoul-9fca7a","n":54,"cp":"hi-7304"},{"code":"28103","name":"개봉어린이도서관","area":"서울 구로구","month":"2023-06","total":46528,"zeroCount":4288,"depth":[4288,3889,1186,0],"f":"seoul-66f4be","n":55,"cp":"hi-28103"},{"code":"28132","name":"고척열린도서관","area":"서울 구로구","month":"2026-11","total":13893,"zeroCount":11068,"depth":[11064,0,0,0],"f":"seoul-66f4be","n":57,"cp":"hi-28132"},{"code":"28109","name":"구로기적의도서관","area":"서울 구로구","month":"2026-11","total":39813,"zeroCount":2121,"depth":[2121,1488,0,0],"f":"seoul-66f4be","n":48,"cp":"hi-28109"},{"code":"28100","name":"구로꿈나무어린이도서관","area":"서울 구로구","month":"2026-11","total":121583,"zeroCount":50802,"depth":[50795,5892,1625,572],"f":"seoul-66f4be","n":54,"cp":"hi-28100"},{"code":"28133","name":"구로미래도서관","area":"서울 구로구","month":"2026-11","total":5391,"zeroCount":2110,"depth":[2110,0,0,0],"f":"seoul-66f4be","n":47,"cp":"hi-28133"},{"code":"28108","name":"궁동어린이도서관","area":"서울 구로구","month":"2026-11","total":34897,"zeroCount":3392,"depth":[3392,2912,0,0],"f":"seoul-66f4be","n":64,"cp":"hi-28108"},{"code":"28106","name":"글마루한옥어린이도서관","area":"서울 구로구","month":"2026-11","total":47556,"zeroCount":3172,"depth":[3172,2425,907,0],"f":"seoul-66f4be","n":64,"cp":"hi-28106"},{"code":"28101","name":"꿈마을도서관","area":"서울 구로구","month":"2026-11","total":50963,"zeroCount":3203,"depth":[3203,2714,1798,0],"f":"seoul-66f4be","n":47,"cp":"hi-28101"},{"code":"4705","name":"서울특별시교육청고척도서관","area":"서울 구로구","month":"2026-11","total":327623,"zeroCount":26288,"depth":[11611,8334,5718,1404],"f":"seoul-66f4be","n":79,"cp":"hi-4705"},{"code":"4706","name":"서울특별시교육청구로도서관","area":"서울 구로구","month":"2026-11","total":234799,"zeroCount":12266,"depth":[7445,6475,4756,571],"f":"seoul-66f4be","n":60,"cp":"hi-4706"},{"code":"28102","name":"온누리도서관","area":"서울 구로구","month":"2026-11","total":43328,"zeroCount":9231,"depth":[9229,7393,4312,129],"f":"seoul-66f4be","n":47,"cp":"hi-28102"},{"code":"28104","name":"하늘도서관","area":"서울 구로구","month":"2026-11","total":47535,"zeroCount":9367,"depth":[9367,7889,4711,0],"f":"seoul-66f4be","n":59,"cp":"hi-28104"},{"code":"28131","name":"항동푸른도서관","area":"서울 구로구","month":"2026-11","total":11892,"zeroCount":9790,"depth":[9788,0,0,0],"f":"seoul-66f4be","n":44,"cp":"hi-28131"},{"code":"26003","name":"금천구립금나래도서관","area":"서울 금천구","month":"2026-11","total":83920,"zeroCount":6992,"depth":[6943,3280,1736,0],"f":"seoul-983c4d","n":56,"cp":"hi-26003"},{"code":"26001","name":"금천구립독산도서관","area":"서울 금천구","month":"2026-11","total":126811,"zeroCount":13571,"depth":[12317,7292,4157,1729],"f":"seoul-983c4d","n":48,"cp":"hi-26001"},{"code":"26002","name":"금천구립시흥도서관","area":"서울 금천구","month":"2026-11","total":94813,"zeroCount":9398,"depth":[9262,3817,1530,0],"f":"seoul-983c4d","n":58,"cp":"hi-26002"},{"code":"8428","name":"김근태기념도서관","area":"서울 도봉구","month":"2026-11","total":22419,"zeroCount":5932,"depth":[5932,3123,0,0],"f":"seoul-759668","n":46,"cp":"hi-8428"},{"code":"8422","name":"도봉구립무수골도서관","area":"서울 도봉구","month":"2026-11","total":27347,"zeroCount":3671,"depth":[3669,3566,1941,0],"f":"seoul-759668","n":61,"cp":"hi-8422"},{"code":"8420","name":"도봉구립학마을도서관","area":"서울 도봉구","month":"2026-11","total":82010,"zeroCount":4241,"depth":[3684,3032,2527,0],"f":"seoul-759668","n":52,"cp":"hi-8420"},{"code":"8424","name":"도봉기적의도서관","area":"서울 도봉구","month":"2026-11","total":47438,"zeroCount":3280,"depth":[3016,1257,132,0],"f":"seoul-759668","n":56,"cp":"hi-8424"},{"code":"8418","name":"도봉아이나라도서관","area":"서울 도봉구","month":"2026-11","total":114073,"zeroCount":10725,"depth":[10725,8495,1833,0],"f":"seoul-759668","n":50,"cp":"hi-8418"},{"code":"8426","name":"둘리도서관","area":"서울 도봉구","month":"2026-11","total":16558,"zeroCount":3782,"depth":[3687,3480,2627,152],"f":"seoul-759668","n":55,"cp":"hi-8426"},{"code":"4708","name":"서울특별시교육청도봉도서관","area":"서울 도봉구","month":"2026-11","total":355638,"zeroCount":31462,"depth":[10515,9553,7380,2761],"f":"seoul-759668","n":79,"cp":"hi-4708"},{"code":"8427","name":"쌍문채움도서관","area":"서울 도봉구","month":"2026-11","total":35019,"zeroCount":5460,"depth":[5457,3748,0,0],"f":"seoul-759668","n":49,"cp":"hi-8427"},{"code":"8430","name":"원당마을한옥도서관","area":"서울 도봉구","month":"2026-11","total":18222,"zeroCount":281,"depth":[213,0,0,0],"f":"seoul-759668","n":44,"cp":"hi-8430"},{"code":"27737","name":"까망돌도서관","area":"서울 동작구","month":"2026-11","total":42052,"zeroCount":1853,"depth":[1853,270,0,0],"f":"seoul-014d63","n":46,"cp":"hi-27737"},{"code":"27703","name":"대방어린이도서관","area":"서울 동작구","month":"2026-11","total":32393,"zeroCount":222,"depth":[181,82,11,0],"f":"seoul-014d63","n":55,"cp":"hi-27703"},{"code":"27701","name":"동작상도국주도서관","area":"서울 동작구","month":"2021-04","total":52322,"zeroCount":5686,"depth":[3466,3466,1044,0],"f":"seoul-014d63","n":59,"cp":"hi-27701"},{"code":"27702","name":"동작영어마루도서관","area":"서울 동작구","month":"2026-11","total":47018,"zeroCount":3165,"depth":[3165,1397,23,0],"f":"seoul-014d63","n":60,"cp":"hi-27702"},{"code":"27700","name":"사당솔밭도서관","area":"서울 동작구","month":"2026-11","total":73135,"zeroCount":2292,"depth":[1538,1069,230,0],"f":"seoul-014d63","n":51,"cp":"hi-27700"},{"code":"4710","name":"서울특별시교육청동작도서관","area":"서울 동작구","month":"2026-11","total":294959,"zeroCount":18986,"depth":[8892,7683,5752,2401],"f":"seoul-014d63","n":73,"cp":"hi-4710"},{"code":"27738","name":"신대방누리도서관","area":"서울 동작구","month":"2026-11","total":31561,"zeroCount":4588,"depth":[4588,0,0,0],"f":"seoul-014d63","n":64,"cp":"hi-27738"},{"code":"27739","name":"신대방햇살도서관","area":"서울 동작구","month":"2026-11","total":3068,"zeroCount":39,"depth":[39,0,0,0],"f":"seoul-014d63","n":39,"cp":"hi-27739"},{"code":"27704","name":"약수도서관","area":"서울 동작구","month":"2026-11","total":19039,"zeroCount":1565,"depth":[1554,112,15,0],"f":"seoul-014d63","n":51,"cp":"hi-27704"},{"code":"10402","name":"마포구립하늘도서관","area":"서울 마포구","month":"2021-08","total":41597,"zeroCount":3134,"depth":[3134,3134,2385,0],"f":"seoul-ddad3a","n":55,"cp":"hi-10402"},{"code":"10401","name":"마포서강도서관","area":"서울 마포구","month":"2026-11","total":101402,"zeroCount":1192,"depth":[697,476,371,0],"f":"seoul-ddad3a","n":52,"cp":"hi-10401"},{"code":"10414","name":"마포소금나루도서관","area":"서울 마포구","month":"2026-11","total":52678,"zeroCount":6313,"depth":[6313,5516,0,0],"f":"seoul-ddad3a","n":45,"cp":"hi-10414"},{"code":"10407","name":"마포푸르메어린이도서관","area":"서울 마포구","month":"2026-11","total":24816,"zeroCount":1917,"depth":[1762,636,129,0],"f":"seoul-ddad3a","n":51,"cp":"hi-10407"},{"code":"4711","name":"서울특별시교육청마포평생학습관","area":"서울 마포구","month":"2026-11","total":380845,"zeroCount":39680,"depth":[28289,13370,9212,2427],"f":"seoul-ddad3a","n":61,"cp":"hi-4711"},{"code":"4721","name":"서울특별시교육청마포평생학습관아현분관","area":"서울 마포구","month":"2026-11","total":232885,"zeroCount":26641,"depth":[7276,6554,5039,1992],"f":"seoul-ddad3a","n":79,"cp":"hi-4721"},{"code":"28202","name":"남가좌새롬어린이도서관","area":"서울 서대문구","month":"2026-11","total":55473,"zeroCount":4680,"depth":[4660,1477,340,0],"f":"seoul-415071","n":54,"cp":"hi-28202"},{"code":"4713","name":"서울특별시교육청서대문도서관","area":"서울 서대문구","month":"2026-11","total":334746,"zeroCount":38549,"depth":[13720,12365,10493,5710],"f":"seoul-415071","n":78,"cp":"hi-4713"},{"code":"28201","name":"홍은도담도서관","area":"서울 서대문구","month":"2026-11","total":57917,"zeroCount":6860,"depth":[6566,2247,493,0],"f":"seoul-415071","n":47,"cp":"hi-28201"},{"code":"8306","name":"성동구립 매봉산 숲속도서관","area":"서울 성동구","month":"2026-11","total":15357,"zeroCount":2553,"depth":[2051,873,0,0],"f":"seoul-2b7a3f","n":71,"cp":"hi-8306"},{"code":"8301","name":"성동구립 무지개도서관","area":"서울 성동구","month":"2026-11","total":62274,"zeroCount":17144,"depth":[16260,12768,133,9],"f":"seoul-2b7a3f","n":47,"cp":"hi-8301"},{"code":"8304","name":"성동구립 성수도서관","area":"서울 성동구","month":"2026-11","total":73709,"zeroCount":12422,"depth":[11232,9692,1458,0],"f":"seoul-2b7a3f","n":61,"cp":"hi-8304"},{"code":"8303","name":"성동구립 용답도서관","area":"서울 성동구","month":"2026-11","total":80036,"zeroCount":5403,"depth":[3810,2408,1529,2],"f":"seoul-2b7a3f","n":69,"cp":"hi-8303"},{"code":"8305","name":"성동구립 청계도서관","area":"서울 성동구","month":"2026-11","total":64274,"zeroCount":2755,"depth":[1757,917,574,0],"f":"seoul-2b7a3f","n":71,"cp":"hi-8305"},{"code":"8300","name":"성동구립도서관","area":"서울 성동구","month":"2026-11","total":239459,"zeroCount":15794,"depth":[13181,10183,2888,618],"f":"seoul-2b7a3f","n":60,"cp":"hi-8300"},{"code":"30001","name":"갈산도서관","area":"서울 양천구","month":"2026-11","total":77665,"zeroCount":3226,"depth":[3223,2690,1302,0],"f":"seoul-97d5b5","n":49,"cp":"hi-30001"},{"code":"30002","name":"개울건강도서관","area":"서울 양천구","month":"2026-11","total":51624,"zeroCount":4333,"depth":[4237,2786,1258,0],"f":"seoul-97d5b5","n":49,"cp":"hi-30002"},{"code":"30003","name":"목마교육도서관","area":"서울 양천구","month":"2026-11","total":64659,"zeroCount":4452,"depth":[4441,3118,2641,0],"f":"seoul-97d5b5","n":52,"cp":"hi-30003"},{"code":"30004","name":"미감도서관","area":"서울 양천구","month":"2026-11","total":36580,"zeroCount":4056,"depth":[4035,3191,351,0],"f":"seoul-97d5b5","n":49,"cp":"hi-30004"},{"code":"30005","name":"방아다리문학도서관","area":"서울 양천구","month":"2026-11","total":59428,"zeroCount":11225,"depth":[11219,6806,5598,0],"f":"seoul-97d5b5","n":57,"cp":"hi-30005"},{"code":"4712","name":"서울특별시교육청양천도서관","area":"서울 양천구","month":"2026-11","total":392092,"zeroCount":20028,"depth":[11181,10663,9225,2022],"f":"seoul-97d5b5","n":80,"cp":"hi-4712"},{"code":"30006","name":"신월음악도서관","area":"서울 양천구","month":"2026-11","total":66447,"zeroCount":5186,"depth":[5157,3371,1869,218],"f":"seoul-97d5b5","n":77,"cp":"hi-30006"},{"code":"30007","name":"영어특성화도서관","area":"서울 양천구","month":"2026-11","total":111885,"zeroCount":11758,"depth":[11683,11332,10786,0],"f":"seoul-97d5b5","n":80,"cp":"hi-30007"},{"code":"30008","name":"해맞이역사도서관","area":"서울 양천구","month":"2026-11","total":57910,"zeroCount":5572,"depth":[5564,1995,1285,0],"f":"seoul-97d5b5","n":54,"cp":"hi-30008"},{"code":"30101","name":"문래도서관","area":"서울 영등포구","month":"2026-11","total":80246,"zeroCount":6630,"depth":[2009,1718,1669,0],"f":"seoul-e1daef","n":51,"cp":"hi-30101"},{"code":"4715","name":"서울특별시교육청영등포평생학습관","area":"서울 영등포구","month":"2026-11","total":321922,"zeroCount":32646,"depth":[16085,15611,13578,2051],"f":"seoul-e1daef","n":77,"cp":"hi-4715"},{"code":"30102","name":"선유도서관","area":"서울 영등포구","month":"2026-11","total":75632,"zeroCount":3675,"depth":[3296,606,33,0],"f":"seoul-e1daef","n":53,"cp":"hi-30102"},{"code":"30131","name":"신길도서관","area":"서울 영등포구","month":"2026-11","total":48899,"zeroCount":3051,"depth":[3051,0,0,0],"f":"seoul-e1daef","n":48,"cp":"hi-30131"},{"code":"30103","name":"여의샛강도서관","area":"서울 영등포구","month":"2026-11","total":24575,"zeroCount":8696,"depth":[8695,8631,690,0],"f":"seoul-e1daef","n":75,"cp":"hi-30103"},{"code":"30129","name":"영등포생각공장도서관","area":"서울 영등포구","month":"2026-11","total":14016,"zeroCount":1072,"depth":[1072,0,0,0],"f":"seoul-e1daef","n":52,"cp":"hi-30129"},{"code":"30130","name":"원지공원도서관","area":"서울 영등포구","month":"2026-11","total":8394,"zeroCount":1543,"depth":[1543,0,0,0],"f":"seoul-e1daef","n":45,"cp":"hi-30130"},{"code":"4716","name":"서울특별시교육청용산도서관","area":"서울 용산구","month":"2026-11","total":405195,"zeroCount":56273,"depth":[19733,15365,11169,3545],"f":"seoul-aad5ab","n":78,"cp":"hi-4716"},{"code":"26300","name":"용산꿈나무도서관","area":"서울 용산구","month":"2026-11","total":61460,"zeroCount":2147,"depth":[2135,1162,0,0],"f":"seoul-aad5ab","n":55,"cp":"hi-26300"},{"code":"26301","name":"청파도서관","area":"서울 용산구","month":"2026-11","total":47473,"zeroCount":9978,"depth":[9859,8518,6012,659],"f":"seoul-aad5ab","n":49,"cp":"hi-26301"},{"code":"31601","name":"가온도서관","area":"서울 중구","month":"2026-11","total":90482,"zeroCount":6346,"depth":[6342,3268,242,32],"f":"seoul-788c5d","n":45,"cp":"hi-31601"},{"code":"31603","name":"남산타운 어린이도서관","area":"서울 중구","month":"2026-11","total":40915,"zeroCount":1671,"depth":[1647,840,256,3],"f":"seoul-788c5d","n":72,"cp":"hi-31603"},{"code":"31600","name":"다산성곽도서관","area":"서울 중구","month":"2026-11","total":23357,"zeroCount":4103,"depth":[4101,1381,0,0],"f":"seoul-788c5d","n":45,"cp":"hi-31600"},{"code":"31606","name":"손기정 문화도서관","area":"서울 중구","month":"2026-11","total":31703,"zeroCount":3911,"depth":[3900,2027,0,0],"f":"seoul-788c5d","n":47,"cp":"hi-31606"},{"code":"31605","name":"손기정 어린이도서관","area":"서울 중구","month":"2026-11","total":45127,"zeroCount":12833,"depth":[5570,4383,3944,3836],"f":"seoul-788c5d","n":47,"cp":"hi-31605"},{"code":"31604","name":"신당누리도서관","area":"서울 중구","month":"2026-11","total":19882,"zeroCount":1940,"depth":[1940,894,0,0],"f":"seoul-788c5d","n":46,"cp":"hi-31604"},{"code":"31602","name":"어울림도서관","area":"서울 중구","month":"2026-11","total":92438,"zeroCount":10832,"depth":[10722,8457,2716,5],"f":"seoul-788c5d","n":49,"cp":"hi-31602"},{"code":"17028","name":"중랑구립상봉도서관","area":"서울 중랑구","month":"2026-11","total":78044,"zeroCount":8169,"depth":[8168,6688,0,0],"f":"seoul-66a2ee","n":49,"cp":"hi-17028"},{"code":"17027","name":"중랑구립양원숲속도서관","area":"서울 중랑구","month":"2026-11","total":63083,"zeroCount":6004,"depth":[6003,3598,0,0],"f":"seoul-66a2ee","n":52,"cp":"hi-17027"},{"code":"17000","name":"중랑구립정보도서관","area":"서울 중랑구","month":"2026-11","total":224806,"zeroCount":35195,"depth":[30982,22025,4298,296],"f":"seoul-66a2ee","n":72,"cp":"hi-17000"},{"code":"17016","name":"중랑숲어린이도서관","area":"서울 중랑구","month":"2026-11","total":68439,"zeroCount":11435,"depth":[9913,3069,791,0],"f":"seoul-66a2ee","n":67,"cp":"hi-17016"},{"code":"17030","name":"중화문학도서관","area":"서울 중랑구","month":"2026-11","total":23535,"zeroCount":4226,"depth":[4226,0,0,0],"f":"seoul-66a2ee","n":66,"cp":"hi-17030"}],"sample":{"libs":120,"total":11480891,"zero":1613402}};
+</script>
+<script>
+window.CRANE_CONFIG = {
+  title: "크레인",
+  subtitle: "한 번도 빌려지지 않은 책들",
+  allLabel: "도서관 {n}곳 전체",
+  kdc: ["총류", "철학", "종교", "사회과학", "자연과학", "기술과학", "예술", "언어", "문학", "역사"],
+  pileBooks: 1700,
+  holdMs: 5200,
+  idleMs: 450,
+  autoCardSec: 7,
+  soundOn: "소리 켜기",
+  soundOff: "소리 끄기",
+  opac: {
+    "4600": "https://lib.seoul.go.kr/main/searchBrief?st=KWRD&si=TOTAL&q={q}",
+    "4717": "https://jdlib.sen.go.kr/jdlib/intro/search/index.do?menu_idx=213&search_text={q}",
+    "4707": "https://nslib.sen.go.kr/nslib/intro/search/index.do?menu_idx=4&search_text={q}",
+    "4722": "https://gnlib.sen.go.kr/gnlib/intro/search/index.do?menu_idx=4&search_text={q}",
+    "26200": "https://www.snlib.go.kr/intro/menu/10041/program/30009/plusSearchResultList.do?searchType=SIMPLE&searchCategory=BOOK&searchKey=ALL&searchKeyword={q}",
+    "12200": "https://lib.yongin.go.kr/yongin/menu/10181/program/30012/plusSearchResultList.do?searchType=SIMPLE&searchCategory=BOOK&searchKey=ALL&searchKeyword={q}",
+    "10400": "https://mplib.mapo.go.kr/mcl/PGM3007/plusSearchResultList.do?searchType=SIMPLE&searchCategory=BOOK&searchKey=ALL&searchKeyword={q}",
+    "1200": "https://www.l4d.or.kr/info/menu/10142/program/30010/plusSearchResultList.do?searchType=SIMPLE&searchCategory=BOOK&searchKey=ALL&searchKeyword={q}",
+    "7606": "https://lib.ice.go.kr/jungang/intro/search/index.do?menu_idx=214&booktype=BOOK&search_type=L_TITLE&search_text={q}",
+    "25600": "https://www.gimpo.go.kr/janggi/bookSearchList.do?key=2780&rep=1&manageCode=JG&searchCnd=all&searchKrwd={q}",
+    "28200": "https://lib.sdm.or.kr/sdmlib/program/searchResultList.do?searchType=SIMPLE&searchKeyword={q}",
+    "10510": "https://www.eplib.or.kr/enlib/menu/10725/program/30006/alpasq/searchResultList.do?searchType=SIMPLE&searchKeyword={q}",
+    "17001": "https://www.jungnanglib.seoul.kr/mmlib/menu/10014/program/30003/searchResultList.do?searchType=SIMPLE&searchKeyword={q}",
+    "9511": "https://www.libyj.go.kr/ojlake/plusSearchResultList.do?searchType=SIMPLE&searchCategory=BOOK&searchKey=ALL&searchKeyword={q}",
+    "5300": "https://www.gwangjinlib.seoul.kr/gjinfo/plusSearchResultList.do?searchType=SIMPLE&searchLibrary=ALL&searchKey=ALL&searchKeyword={q}",
+    "300": "https://www.uwlib.or.kr/jungang/program/searchResultList.do?searchType=SIMPLE&searchCategory=ALL&searchField=ALL&searchWord={q}",
+    "30000": "https://lib.yangcheon.or.kr/yclib/site/search/bookSearch.do?cmd_name=bookandnonbooksearch&search_type=detail&search_item=search_title&manage_code=MH&search_txt={q}",
+    "27734": "https://lib.dongjak.go.kr/dj/intro/search/index.do?menu_idx=111&booktype=BOOK&libraryCodes=lib_MK&search_type=L_TITLE&search_text={q}"
+  },
+  coverShare: 0.9,
+  demoHold: 2.6,
+  homeAfter: 3,
+  seenMax: 6000,
+  depth: { years: [1, 5, 10, 20], every: 12, min: 30 },
+  kdcHint: { after: 3, times: 3, target: "#cfg", until: "cfg", timeout: 15000, text: "설정에서 분야를 고를 수 있습니다. 문학만, 역사만 꺼낼 수도 있습니다." },
+  shelves: {
+    keep: 120,
+    fresh: 30000,
+    waitMs: 6000,
+    first: "크레인에서 이 책을 구출한 건 당신이 처음입니다",
+    nth: "이 책을 구출한 {n}번째 사람입니다",
+    off: "다른 사람 책장은 claude.ai에 로그인해야 볼 수 있습니다.",
+    empty: "아직 공개된 책장이 없습니다. 책을 구출하면 첫 책장이 됩니다.",
+    loading: "책장을 불러오는 중",
+    fail: "책장을 불러오지 못했습니다.",
+    note: "책을 구출한 사람들의 책장입니다. 이름은 각자 정합니다."
+  },
+  chaekder: { href: "https://claude.ai/artifact/J2rieogRtvSX32rnAXcX1t", label: "책더로 보기" },
+  door: {
+    intro: ["아무도 빌려 가지 않은 책,\n전국에\u00a0{n}\u00a0권.", "마음에 들면 책장에 꽂고,\n진짜로\u00a0빌리러\u00a0가세요."],
+    national: { holdings: 126114403, year: 2025, source: "문화체육관광부 2025 전국 공공도서관 통계" },
+    introNote: "소리가 나옵니다. 끝은 나가기 단추로",
+    label: "나가기",
+    title: "오늘은 여기까지",
+    by: "기획과 제작 최하람, 2026년 11월. 코드 작성에 Claude를 썼습니다.",
+    hub: { href: "https://claude.ai/artifact/C5WB2DAFk6pBdojLspD3Qy#studio", label: "최하람 작업실 보기" },
+    credits: [["표지와 책소개", "교보문고, 알라딘, 예스24"], ["지도", "© OpenStreetMap 기여자"], ["효과음", "Lumina SFX (freesound.org CC0 음원)"], ["글꼴", "Galmuri11"]]
+  },
+  requestForm: "",
+  pick: { first: 3, again: 10, show: 5, delayMs: 900 },
+  web: { store: "https://script.google.com/macros/s/AKfycbxe02fYZrqlN59HE67Qqphxwp_kY5aOFZk-YtMqNpChMZi7An5P-bBRfRTUahLCrTDvnw/exec" },
+  union: "https://www.nl.go.kr/kolisnet/search/searchResultList.do?tab=ALL&historyYn=Y&keywordType1=total&keyword1={q}",
+  shops: [["알라딘", "https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=All&SearchWord={q}"], ["교보문고", "https://search.kyobobook.co.kr/search?keyword={q}"]],
+  palette: ["#5b4a3f", "#6b5d4d", "#3f4a4f", "#4d3b3b", "#555048", "#40453b", "#6a5f55", "#3b3d45", "#57493f", "#4a4f4a", "#625249", "#2f3436", "#71665a", "#4b4136"]
+};
+</script>
+<script>
+window.REMOTE = (() => {
+  const URL_ = (window.CRANE_CONFIG.web || {}).store || "";
+  let fallback = "";
+  const OWNER_KEY = "crane-owner";
+  (function markOwner() {
+    const h = location.hash;
+    if (h !== "#me" && h !== "#notme") return;
+    try {
+      if (h === "#me") localStorage.setItem(OWNER_KEY, "1");
+      else localStorage.removeItem(OWNER_KEY);
+      history.replaceState(null, "", location.pathname + location.search);
+    } catch (e) { return; }
+  })();
+  function owner() { try { return localStorage.getItem(OWNER_KEY) === "1"; } catch (e) { return false; } }
+  function device() {
+    const fresh = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, "0")).join("");
+    try {
+      let v = localStorage.getItem("crane-device");
+      if (!/^[a-f0-9]{16}$/.test(v || "")) { v = fresh(); localStorage.setItem("crane-device", v); }
+      return v;
+    } catch (e) {
+      if (!fallback) fallback = fresh();
+      return fallback;
+    }
+  }
+  async function call(op, body) {
+    if (!URL_) throw new Error("signed-out");
+    const r = await fetch(URL_, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(Object.assign({ op, id: device(), who: owner() ? "하람" : "" }, body)),
+    });
+    if (!r.ok) throw new Error(String(r.status));
+    const j = await r.json();
+    if (!j || !j.ok) throw new Error((j && j.error) || "failed");
+    return j.data;
+  }
+  return {
+    async me() { return URL_ ? device() : ""; },
+    async canEdit() { return false; },
+    get(path) { return call("get", { path }); },
+    set(path, data) { return call("set", { path, data }); },
+    list(collection) { return call("list", { collection }); },
+    async downloads() { return null; },
+  };
+})();
+</script>
+<script>
+window.CHAEKDER_CONFIG = {
+  title: "책더",
+  subtitle: "아무도 안 빌려 간 책들의 틴더",
+  coverShare: 0.9,
+  openLibs: 4,
+  perVisit: [3, 8],
+  seenMax: 6000,
+  swipeRatio: 0.28,
+  flingSpeed: 0.55,
+  match: {
+    title: "매치!",
+    line: "이 책도 {age} 동안\n누군가를 기다렸습니다.",
+    go: "{lib}에서 찾기",
+    union: "소장 도서관 찾기",
+    keep: "계속 고르기"
+  },
+  stamps: { like: "빌릴래요", nope: "다음에" },
+  ageLabel: "대출 0회, {age}째",
+  empty: "조건에 맞는 책을 다 봤습니다. 지역이나 분야를 넓혀 보세요.",
+  likesEmpty: "아직 고른 책이 없습니다. 오른쪽으로 밀면 여기 모입니다.",
+  likesNote: "도서관별로 묶었습니다. 같은 도서관에 가면 한 번에 빌릴 수 있습니다.",
+  crane: { href: "https://oh-sunji.github.io/crane/", label: "크레인으로 보기" },
+  door: {
+    intro: ["아무도 빌려 가지 않은 책,\n전국에 {n} 권.", "마음에 들면 오른쪽으로 밀고,\n진짜로 빌리러 가세요."],
+    introNote: "왼쪽은 다음에, 오른쪽은 빌릴래요",
+    label: "나가기",
+    title: "오늘은 여기까지",
+    by: "기획과 제작 최하람, 2026년 12월. 코드 작성에 Claude를 썼습니다.",
+    hub: { href: "https://claude.ai/artifact/C5WB2DAFk6pBdojLspD3Qy#studio", label: "최하람 작업실 보기" },
+    credits: [["표지와 책소개", "교보문고, 알라딘, 예스24"], ["글꼴", "Galmuri11"]]
+  }
+};
+
+window.CRANE_WEB = true;
+</script>
+<script>
+(function () {
+  const CFG = window.CHAEKDER_CONFIG;
+  const CR = window.CRANE_CONFIG;
+  const DATA = window.CRANE_DATA;
+  const el = (id) => document.getElementById(id);
+  const mk = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { return null; } return v; },
+    json(k, d) { try { return JSON.parse(localStorage.getItem(k) || "null") || d; } catch (e) { return d; } },
+  };
+  const fmt = (n) => Number(n).toLocaleString("ko-KR");
+  const ORDER = ["서울", "경기", "인천", "부산", "대구", "광주", "대전", "울산", "세종", "강원", "충북", "충남", "전북", "전남", "경북", "경남", "제주"];
+  const BROKEN = /[?？]{2}|[?？](?=[^\s)\]」』.,!?？:;\-])|\ufffd/;
+  const fetched = new Date(DATA.fetched + "T00:00:00");
+  const libs = DATA.libs.filter((l) => l.n > 0);
+  const regionOf = (l) => l.area.split(" ")[0];
+  const cityOf = (l) => l.area.split(" ").slice(0, 2).join(" ");
+  const libOf = (code) => libs.find((l) => l.code === code);
+  const keyOf = (code, b) => code + "|" + (b[6] || b[0]);
+
+  const opt = Object.assign({ region: "", city: "", kdc: [], cover: false, match: "always" }, store.json("chaekder-opt", {}));
+  const saveOpt = () => store.set("chaekder-opt", JSON.stringify(opt));
+  const likes = store.json("chaekder-likes", []);
+  const likedSet = new Set(likes.map((x) => x.key));
+  const saveLikes = () => store.set("chaekder-likes", JSON.stringify(likes));
+  const stats = Object.assign({ sessions: 0, seen: 0, likes: 0, passes: 0, undos: 0, opens: 0, links: 0, matches: 0, copies: 0, seconds: 0, firstSeen: new Date().toISOString() }, store.json("chaekder-stats", {}));
+  let dirty = false;
+  const bump = (k) => { stats[k] = (stats[k] || 0) + 1; dirty = true; store.set("chaekder-stats", JSON.stringify(stats)); };
+
+  const seen = (() => {
+    const list = store.json("chaekder-seen", []);
+    const set = new Set(list);
+    return {
+      has: (k) => set.has(k),
+      add(k) {
+        if (set.has(k)) return;
+        set.add(k);
+        list.push(k);
+        while (list.length > CFG.seenMax) set.delete(list.shift());
+        store.set("chaekder-seen", JSON.stringify(list));
+      },
+      clear() { list.length = 0; set.clear(); store.set("chaekder-seen", "[]"); },
+    };
+  })();
+
+  const nat = (() => {
+    const n = CR.door.national;
+    const ratio = DATA.sample ? DATA.sample.zero / DATA.sample.total : libs.reduce((s, l) => s + (l.zeroCount || 0), 0) / libs.reduce((s, l) => s + (l.total || 0), 0);
+    const est = Math.round(n.holdings * ratio / 1e6) * 1e6;
+    return "약 " + (est / 1e4).toLocaleString("ko-KR").replace(/,/g, ",⁠") + "만";
+  })();
+
+  function elapsed(reg) {
+    const d = new Date(reg + "T00:00:00");
+    let m = (fetched.getFullYear() - d.getFullYear()) * 12 + (fetched.getMonth() - d.getMonth());
+    if (fetched.getDate() < d.getDate()) m -= 1;
+    const y = Math.floor(m / 12), mm = m % 12;
+    if (!y) return mm + "개월";
+    return mm ? `${y}년 ${mm}개월` : `${y}년`;
+  }
+  function kdcKey(b) {
+    const c = parseInt(String(b[3]).charAt(0), 10);
+    return b[3] && !Number.isNaN(c) ? String(c) : "x";
+  }
+  function kdcName(b) {
+    const k = kdcKey(b);
+    return k === "x" ? "" : CR.kdc[Number(k)];
+  }
+  function bookOk(b) {
+    if (BROKEN.test(b[0] || "") || BROKEN.test(b[1] || "") || BROKEN.test(b[5] || "")) return false;
+    if (opt.cover && !b[7]) return false;
+    if (opt.kdc.length && !opt.kdc.includes(kdcKey(b))) return false;
+    return true;
+  }
+  function bookLinks(code, isbn, title, libName) {
+    const core = title.split(/\s*[:=]\s*/)[0].replace(/^\([^)]*\)\s*/, "").slice(0, 40);
+    const q = encodeURIComponent(isbn || core);
+    const tpl = CR.opac[code];
+    const out = [];
+    if (tpl) out.push([`${libName}에서 찾기`, tpl.replace("{q}", encodeURIComponent(core)), "opac"]);
+    out.push([CFG.match.union, CR.union.replace("{q}", q), "union"]);
+    for (const [name, url] of CR.shops) out.push([name, url.replace("{q}", q), "shop"]);
+    return out;
+  }
+
+  const regionFiles = {};
+  function loadFile(f) {
+    if (!regionFiles[f]) {
+      regionFiles[f] = fetch(`libs-${f}.json`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then((all) => {
+        for (const [code, d] of Object.entries(all)) { const l = libOf(code); if (l) { l.books = d.b; l.intros = d.i || {}; } }
+        return true;
+      }).catch(() => { regionFiles[f] = null; return false; });
+    }
+    return regionFiles[f];
+  }
+  const packs = {};
+  function loadCover(l, b) {
+    if (!b[7] || !b[6]) return Promise.resolve(null);
+    const k = l.cp || l.code;
+    if (!packs[k]) packs[k] = fetch(`covers-${k}.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    return packs[k].then((p) => (p[b[6]] ? "data:image/webp;base64," + p[b[6]] : null));
+  }
+
+  function scopeLibs() {
+    if (opt.city) return libs.filter((l) => cityOf(l) === opt.city);
+    if (opt.region) return libs.filter((l) => regionOf(l) === opt.region);
+    return libs;
+  }
+  function scopeLabel() { return opt.city || opt.region || "전국"; }
+
+  const mix = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  let deck = [];
+  let queued = new Set();
+  let filling = null;
+  let gen = 0;
+  const history = [];
+
+  function picksFor(l) {
+    const pool = [];
+    for (let i = 0; i < l.books.length; i++) {
+      const b = l.books[i];
+      const k = keyOf(l.code, b);
+      if (queued.has(k) || likedSet.has(k) || seen.has(k) || !bookOk(b)) continue;
+      pool.push([l, i, k]);
+    }
+    const covered = mix(pool.filter((r) => r[0].books[r[1]][7]));
+    const bare = mix(pool.filter((r) => !r[0].books[r[1]][7]));
+    const keep = covered.length ? Math.max(1, Math.round(covered.length * (1 - CFG.coverShare) / CFG.coverShare)) : bare.length;
+    const [lo, hi] = CFG.perVisit;
+    return mix(covered.concat(bare.slice(0, keep))).slice(0, lo + Math.floor(Math.random() * (hi - lo + 1)));
+  }
+  function spread(list) {
+    const key = opt.city ? (l) => l.code : opt.region ? cityOf : regionOf;
+    const groups = new Map();
+    for (const l of mix(list.slice())) { const k = key(l); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(l); }
+    const lanes = mix([...groups.values()]);
+    const out = [];
+    while (lanes.some((x) => x.length)) for (const lane of lanes) if (lane.length) out.push(lane.shift());
+    return out;
+  }
+  let cands = [];
+  let open = [];
+
+  function resetDeck() {
+    gen++;
+    deck = [];
+    queued = new Set();
+    cands = spread(scopeLibs());
+    open = [];
+
+    filling = null;
+    return fill();
+  }
+  async function openLib(g) {
+    while (cands.length) {
+      const l = cands.shift();
+      await loadFile(l.f);
+      if (g !== gen) return false;
+      if (!l.books) continue;
+      const picks = picksFor(l);
+      if (!picks.length) continue;
+      for (const r of picks) queued.add(r[2]);
+      const withCover = picks.find((r) => l.books[r[1]][7]);
+      if (withCover) loadCover(l, l.books[withCover[1]]);
+      open.push({ l, picks });
+      return true;
+    }
+    return false;
+  }
+  function fill() {
+    if (filling) return filling;
+    const g = gen;
+    filling = (async () => {
+      const width = Math.min(CFG.openLibs, scopeLibs().length);
+      if (!open.length && cands.length) {
+        if (!(await openLib(g))) return;
+        if (!deck.length) { const r = open[0].picks.shift(); deck.push(r); if (!topCard) render(); }
+      }
+      while (open.length < width && cands.length) { if (!(await openLib(g))) break; }
+      if (g !== gen) return;
+      while (deck.length < 12 && open.length) {
+        const last = deck.length ? deck[deck.length - 1][0] : null;
+        const choices = open.filter((o) => o.l !== last);
+        const slot = (choices.length ? choices : open)[Math.floor(Math.random() * (choices.length || open.length))];
+        deck.push(slot.picks.shift());
+
+        if (!slot.picks.length) {
+          open.splice(open.indexOf(slot), 1);
+          if (cands.length) { await openLib(g); if (g !== gen) return; }
+        }
+      }
+    })().finally(() => {
+      if (g !== gen) return;
+      filling = null;
+      if (!topCard || deckEl.querySelector(".empty")) render();
+      else if (!deckEl.querySelector(".under") && deck[1]) { const u = cardFor(deck[1], false); u.classList.add("under"); deckEl.insertBefore(u, topCard); }
+    });
+    return filling;
+  }
+
+  const deckEl = el("deck");
+  let topCard = null;
+
+  const ICON = {
+    pin: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 15s5-4.6 5-8.5A5 5 0 0 0 3 6.5C3 10.4 8 15 8 15Z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="6.5" r="1.8" fill="currentColor"/></svg>',
+    pen: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13l1-3.5L11 2.5l2.5 2.5L6.5 12 3 13Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+  };
+  function rowWith(icon, text) {
+    const p = mk("p", "row");
+    p.innerHTML = ICON[icon];
+    p.append(mk("span", "", text));
+    return p;
+  }
+  function yearsOf(reg) {
+    const d = new Date(reg + "T00:00:00");
+    return Math.max(0, Math.floor(((fetched - d) / 31557600000)));
+  }
+  function clothFig(cls, b) {
+    const ph = mk("figure", cls + " none");
+    let h = 0;
+    for (const ch of b[0] + b[6]) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    ph.style.setProperty("--cloth", CR.palette[h % CR.palette.length]);
+    const blank = mk("div", "blank");
+    blank.append(mk("span", "bt", b[0].split(/\s*:\s*/)[0]), mk("span", "ba", b[1] || ""), mk("span", "bp", b[5] || ""));
+    const img = mk("img");
+    img.alt = "";
+    img.draggable = false;
+    ph.append(blank, img);
+    return ph;
+  }
+  function paintCover(ph, l, b) {
+    const img = ph.querySelector("img");
+    if (!b[7]) return;
+    ph.classList.add("wait");
+    loadCover(l, b).then((src) => {
+      ph.classList.remove("wait");
+      if (src) { img.onload = () => ph.classList.remove("none"); img.src = src; }
+    });
+  }
+  function loanCard(l, b) {
+    const lc = mk("div", "pg lc");
+    lc.append(mk("p", "lc-lib", l.name));
+    const dl = mk("dl", "lc-h");
+    const row = (k, v) => { const d = mk("div"); d.append(mk("dt", "", k), mk("dd", "", v || "")); dl.append(d); };
+    row("청구기호", b[8] || b[3]);
+    row("등록일", b[4]);
+    row("서명", b[0]);
+    row("저자", b[1]);
+    lc.append(dl);
+    const tb = mk("table", "lc-log");
+    tb.innerHTML = "<thead><tr><th>대출일</th><th>이용자</th><th>반납</th></tr></thead>";
+    const body = mk("tbody");
+    for (let k = 0; k < 7; k++) { const tr = mk("tr"); tr.append(mk("td"), mk("td"), mk("td")); body.append(tr); }
+    tb.append(body);
+    lc.append(tb);
+    const st = mk("div", "lc-stamp");
+    st.append(mk("small", "", l.name), mk("b", "", "대출 0회"), mk("small", "", DATA.libs[0].month + " 기준"));
+    lc.append(st);
+    return lc;
+  }
+  function introOf(l, b) { return l.intros && b[6] ? l.intros[b[6]] : null; }
+
+  function cardFor(rec, isTop) {
+    const [l, i] = rec;
+    const b = l.books[i];
+    const art = mk("article", "card");
+    art.tabIndex = isTop ? 0 : -1;
+    const pages = mk("div", "pages");
+    const ph = clothFig("pg ph", b);
+    paintCover(ph, l, b);
+    pages.append(ph, loanCard(l, b));
+    const it = introOf(l, b);
+    if (it) {
+      const ip = mk("div", "pg ip");
+      ip.append(mk("p", "ip-k", "책소개"), mk("p", "ip-t", it[0]));
+      pages.append(ip);
+    }
+    const n = pages.children.length;
+    pages.firstChild.classList.add("on");
+    const bars = mk("div", "bars");
+    for (let k = 0; k < n; k++) bars.append(mk("i", k ? "" : "on"));
+    const info = mk("div", "info");
+    const parts = b[0].split(/\s*:\s*/);
+    const h = mk("h2", "t");
+    h.append(mk("span", "tt", parts[0]), mk("span", "yr", yearsOf(b[4]) ? yearsOf(b[4]) + "년" : elapsed(b[4])));
+    info.append(h);
+    info.append(rowWith("pin", `${l.name}, ${l.area}`));
+    info.append(rowWith("pen", [b[1], b[5], b[2]].filter(Boolean).join(", ")));
+    const tags = mk("p", "tags");
+    tags.append(mk("span", "z", "대출 0회, " + elapsed(b[4])));
+    if (kdcName(b)) tags.append(mk("span", "", kdcName(b)));
+    if (parts[1]) tags.append(mk("span", "", parts.slice(1).join(" : ").slice(0, 24)));
+    info.append(tags);
+    const ib = mk("button", "ib", "i");
+    ib.type = "button";
+    ib.setAttribute("aria-label", "자세히 보기");
+    info.append(ib);
+    art.append(pages, bars, info, mk("span", "stamp like", CFG.stamps.like), mk("span", "stamp nope", CFG.stamps.nope));
+    art.dataset.page = "0";
+    art.setAttribute("aria-label", `${parts[0]}, ${l.name}, ${CFG.ageLabel.replace("{age}", elapsed(b[4]))}`);
+    return art;
+  }
+  function flip(card, dir) {
+    const pages = card.querySelectorAll(".pg");
+    const bars = card.querySelectorAll(".bars i");
+    const cur = Number(card.dataset.page);
+    const next = cur + dir;
+    if (next < 0 || next >= pages.length) {
+      card.classList.remove("bump-l", "bump-r");
+      void card.offsetWidth;
+      card.classList.add(dir > 0 ? "bump-r" : "bump-l");
+      return;
+    }
+    pages[cur].classList.remove("on");
+    bars[cur].classList.remove("on");
+    pages[next].classList.add("on");
+    bars[next].classList.add("on");
+    card.dataset.page = String(next);
+    if (next > 0) { bump("opens"); el("hint").classList.add("gone"); }
+  }
+
+  function openProfile() {
+    if (!deck.length) return;
+    const [l, i] = deck[0];
+    const b = l.books[i];
+    const body = el("p-body");
+    body.textContent = "";
+    const ph = clothFig("p-cv", b);
+    paintCover(ph, l, b);
+    body.append(ph);
+    const box = mk("div", "p-in");
+    const parts = b[0].split(/\s*:\s*/);
+    const h = mk("h2", "t");
+    h.append(mk("span", "tt", parts[0]), mk("span", "yr", yearsOf(b[4]) ? yearsOf(b[4]) + "년" : elapsed(b[4])));
+    box.append(h);
+    if (parts[1]) box.append(mk("p", "st", parts.slice(1).join(" : ")));
+    box.append(rowWith("pin", `${l.name}, ${l.area}`), rowWith("pen", [b[1], b[5], b[2]].filter(Boolean).join(", ")));
+    const it = introOf(l, b);
+    if (it) {
+      box.append(mk("h3", "", "책소개"));
+      const p = mk("p", "intro", it[0]);
+      const a = mk("a", "src", "예스24 책소개");
+      a.href = "https://www.yes24.com/product/goods/" + encodeURIComponent(it[1]);
+      a.target = "_blank";
+      a.rel = "noopener";
+      p.append(" ", a);
+      box.append(p);
+    }
+    box.append(mk("h3", "", "대출 기록"));
+    box.append(mk("p", "zero", `${fmtDate(b[4])} 등록 뒤 ${elapsed(b[4])} 동안 한 번도 빌려 가지 않았습니다.`));
+    const dl = mk("dl", "meta");
+    const row = (k, v) => { if (v) dl.append(mk("dt", "", k), mk("dd", "", v)); };
+    row("분야", kdcName(b));
+    row("청구기호", b[8] || b[3]);
+    row("ISBN", b[6]);
+    box.append(dl);
+    box.append(mk("h3", "", "빌리러 가기"));
+    const links = mk("p", "links");
+    for (const [name, url] of bookLinks(l.code, b[6], b[0], l.name)) {
+      const a = mk("a", "", name);
+      a.href = url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.addEventListener("click", () => bump("links"));
+      links.append(a);
+    }
+    box.append(links);
+    body.append(box);
+    bump("opens");
+    el("hint").classList.add("gone");
+    el("prof").showModal();
+    el("prof").querySelector(".sheet").scrollTop = 0;
+  }
+  function fmtDate(reg) {
+    const [y, m, d] = reg.split("-").map(Number);
+    return `${y}년 ${m}월 ${d}일`;
+  }
+
+  function render() {
+    deckEl.textContent = "";
+    topCard = null;
+    el("scope").textContent = `${scopeLabel()}${opt.kdc.length ? ", " + opt.kdc.map((k) => (k === "x" ? "기타" : CR.kdc[Number(k)])).join(", ") : ""}${opt.cover ? ", 표지만" : ""}`;
+    el("a-undo").disabled = !history.length;
+    if (!deck.length) {
+      const box = mk("div", "empty");
+      if (filling || cands.length || open.length) {
+        box.append(mk("p", "", "책을 불러오는 중"));
+        if (!filling) fill();
+      } else {
+        box.append(mk("p", "", CFG.empty));
+        const wide = mk("button", "btn", opt.city ? `${opt.region} 전체로` : "전국으로");
+        wide.addEventListener("click", () => { if (opt.city) opt.city = ""; else { opt.region = ""; } saveOpt(); resetDeck(); render(); });
+        const again = mk("button", "btn", "본 책 다시 보기");
+        again.addEventListener("click", () => { seen.clear(); resetDeck(); render(); });
+        if (opt.region || opt.city) box.append(wide);
+        if (opt.kdc.length || opt.cover) {
+          const clr = mk("button", "btn", "분야와 표지 조건 풀기");
+          clr.addEventListener("click", () => { opt.kdc = []; opt.cover = false; saveOpt(); resetDeck(); render(); });
+          box.append(clr);
+        }
+        box.append(again);
+      }
+      deckEl.append(box);
+      setActs(false);
+      return;
+    }
+    setActs(true);
+    const under = deck[1] ? cardFor(deck[1], false) : null;
+    if (under) { under.classList.add("under"); deckEl.append(under); }
+    topCard = cardFor(deck[0], true);
+    deckEl.append(topCard);
+    bindDrag(topCard);
+    seen.add(deck[0][2]);
+    if (deck.length < 6) fill();
+  }
+  function setActs(on) { el("a-like").disabled = !on; el("a-nope").disabled = !on; }
+
+  function bindDrag(card) {
+    let sx = 0, sy = 0, dx = 0, dy = 0, t0 = 0, id = null, moved = false;
+    const like = card.querySelector(".stamp.like"), nope = card.querySelector(".stamp.nope");
+    const paint = () => {
+      card.style.transform = `translate(${dx}px, ${dy * 0.25}px) rotate(${dx / 18}deg)`;
+      const k = Math.min(1, Math.abs(dx) / (card.clientWidth * CFG.swipeRatio));
+      like.style.opacity = dx > 0 ? k : 0;
+      nope.style.opacity = dx < 0 ? k : 0;
+    };
+    card.addEventListener("pointerdown", (e) => {
+      if (id !== null || e.button > 0) return;
+      id = e.pointerId; sx = e.clientX; sy = e.clientY; dx = dy = 0; t0 = performance.now(); moved = false;
+      card.classList.add("drag");
+    });
+    card.addEventListener("pointermove", (e) => {
+      if (e.pointerId !== id) return;
+      dx = e.clientX - sx; dy = e.clientY - sy;
+      if (!moved && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) { moved = true; try { card.setPointerCapture(id); } catch (err) { moved = true; } }
+      if (moved) paint();
+    });
+    const end = (e) => {
+      if (e.pointerId !== id) return;
+      id = null;
+      card.classList.remove("drag");
+      const v = Math.abs(dx) / Math.max(1, performance.now() - t0);
+      if (moved && (Math.abs(dx) > card.clientWidth * CFG.swipeRatio || (v > CFG.flingSpeed && Math.abs(dx) > 30))) { decide(dx > 0 ? "like" : "nope", dx, dy); return; }
+      if (!moved && e.type === "pointerup" && Math.abs(dy) < 8) {
+        if (e.target.closest(".ib")) openProfile();
+        else { const r = card.getBoundingClientRect(); flip(card, e.clientX - r.left < r.width / 2 ? -1 : 1); }
+      }
+      dx = dy = 0;
+      card.style.transform = "";
+      like.style.opacity = nope.style.opacity = 0;
+    };
+    card.addEventListener("pointerup", end);
+    card.addEventListener("pointercancel", end);
+  }
+  let busy = false;
+  function decide(dir, dx, dy) {
+    if (busy || !deck.length || !topCard) return;
+    busy = true;
+    const rec = deck.shift();
+    const [l, i, k] = rec;
+    const b = l.books[i];
+    const card = topCard;
+    card.classList.add("fly");
+    if (dx === undefined) card.style.transitionDuration = ".32s";
+    card.querySelector(".stamp." + dir).style.opacity = 1;
+    const w = window.innerWidth;
+    card.style.transform = `translate(${(dir === "like" ? 1 : -1) * w * 1.2}px, ${(dy || 0) * 0.25 + 40}px) rotate(${dir === "like" ? 24 : -24}deg)`;
+    bump("seen");
+    let item = null;
+    if (dir === "like") {
+      item = { key: k, code: l.code, lib: l.name, area: l.area, title: b[0], author: b[1] || "", pub: b[5] || "", year: String(b[2] || ""), isbn: b[6] || "", cover: !!b[7], reg: b[4], at: new Date().toISOString() };
+      likes.push(item);
+      likedSet.add(k);
+      saveLikes();
+      bump("likes");
+    } else bump("passes");
+    history.push({ rec, dir, item });
+    if (history.length > 20) history.shift();
+    updateLikes();
+    setTimeout(() => {
+      busy = false;
+      render();
+      if (item && (opt.match === "always" || (opt.match === "first" && likes.length === 1))) showMatch(l, b);
+    }, 260);
+  }
+  function undo() {
+    const h = history.pop();
+    if (!h || busy) return;
+    if (h.item) {
+      const at = likes.lastIndexOf(h.item);
+      if (at >= 0) likes.splice(at, 1);
+      likedSet.delete(h.item.key);
+      saveLikes();
+      updateLikes();
+    }
+    deck.unshift(h.rec);
+    bump("undos");
+    render();
+  }
+
+  function showMatch(l, b) {
+    bump("matches");
+    const d = el("match");
+    el("m-ttl").textContent = CFG.match.title;
+    const fig = el("m-cv");
+    fig.textContent = "";
+    fig.className = "none";
+    fig.style.setProperty("--cloth", CR.palette[b[0].length % CR.palette.length]);
+    fig.append(mk("span", "", b[0].split(/\s*:\s*/)[0]));
+    loadCover(l, b).then((src) => { if (src) { const im = mk("img"); im.alt = ""; im.src = src; fig.textContent = ""; fig.append(im); fig.className = ""; } });
+    el("m-book").textContent = `${b[0].split(/\s*:\s*/)[0]}, ${l.name}`;
+    el("m-line").textContent = CFG.match.line.replace("{age}", elapsed(b[4]));
+    const ls = bookLinks(l.code, b[6], b[0], l.name);
+    const opac = ls.find((x) => x[2] === "opac");
+    const union = ls.find((x) => x[2] === "union");
+    const go = el("m-go");
+    go.textContent = opac ? opac[0] : CFG.match.union;
+    go.href = (opac || union)[1];
+    const un = el("m-union");
+    un.hidden = !opac;
+    un.textContent = CFG.match.union;
+    un.href = union[1];
+    el("m-keep").textContent = CFG.match.keep;
+    d.showModal();
+    el("m-keep").focus();
+  }
+
+  function updateLikes() { el("n-likes").textContent = fmt(likes.length); }
+
+  function openLikes() {
+    const list = el("l-list");
+    list.textContent = "";
+    el("l-n").textContent = likes.length ? fmt(likes.length) + "권" : "";
+    el("l-note").textContent = likes.length ? CFG.likesNote : CFG.likesEmpty;
+    el("l-copy").hidden = !likes.length;
+    const groups = new Map();
+    for (const x of likes.slice().reverse()) {
+      if (!groups.has(x.code)) groups.set(x.code, []);
+      groups.get(x.code).push(x);
+    }
+    for (const [code, items] of groups) {
+      const sec = mk("section", "lg");
+      const head = mk("h3", "", `${items[0].lib} `);
+      head.append(mk("small", "", `${items[0].area}, ${items.length}권`));
+      sec.append(head);
+      for (const x of items) {
+        const li = mk("div", "li");
+        const th = mk("figure", "th none");
+        th.style.setProperty("--cloth", CR.palette[x.title.length % CR.palette.length]);
+        const l = libOf(code);
+        if (x.cover && l) {
+          const ready = l.books ? Promise.resolve() : loadFile(l.f);
+          ready.then(() => {
+            const b = (l.books || []).find((bb) => keyOf(code, bb) === x.key);
+            return b ? loadCover(l, b) : null;
+          }).then((src) => { if (src) { const im = mk("img"); im.alt = ""; im.src = src; th.append(im); th.classList.remove("none"); } });
+        }
+        const body = mk("div", "lb");
+        body.append(mk("b", "", x.title), mk("span", "", [x.author, x.pub, x.year].filter(Boolean).join(", ")), mk("span", "lz", CFG.ageLabel.replace("{age}", elapsed(x.reg))));
+        const links = mk("p", "links");
+        for (const [name, url] of bookLinks(code, x.isbn, x.title, x.lib)) {
+          const a = mk("a", "", name);
+          a.href = url; a.target = "_blank"; a.rel = "noopener";
+          a.addEventListener("click", () => bump("links"));
+          links.append(a);
+        }
+        const rm = mk("button", "rm", "빼기");
+        rm.type = "button";
+        rm.addEventListener("click", () => {
+          const at = likes.indexOf(x);
+          if (at >= 0) likes.splice(at, 1);
+          likedSet.delete(x.key);
+          saveLikes();
+          updateLikes();
+          dirty = true;
+          openLikes();
+        });
+        body.append(links);
+        li.append(th, body, rm);
+        sec.append(li);
+      }
+      list.append(sec);
+    }
+    if (!el("likes").open) el("likes").showModal();
+  }
+  async function copyLikes() {
+    const groups = new Map();
+    for (const x of likes) { if (!groups.has(x.lib)) groups.set(x.lib, []); groups.get(x.lib).push(x); }
+    const lines = ["책더에서 고른 책 (" + likes.length + "권)"];
+    for (const [lib, items] of groups) {
+      lines.push("", `[${lib}]`);
+      for (const x of items) lines.push(`- ${x.title}${x.author ? " / " + x.author : ""}${x.isbn ? " (ISBN " + x.isbn + ")" : ""}`);
+    }
+    try { await navigator.clipboard.writeText(lines.join("\n")); toast("목록을 복사했습니다"); bump("copies"); } catch (e) { toast("복사하지 못했습니다"); }
+  }
+
+  function regionsWithBooks() { return ORDER.filter((r) => libs.some((l) => regionOf(l) === r)); }
+  function fillRegion(sel) {
+    sel.textContent = "";
+    const all = mk("option", "", `전국 (도서관 ${fmt(libs.length)}곳)`);
+    all.value = "";
+    sel.append(all);
+    for (const r of regionsWithBooks()) {
+      const o = mk("option", "", `${r} (${libs.filter((l) => regionOf(l) === r).length}곳)`);
+      o.value = r;
+      sel.append(o);
+    }
+  }
+  function fillCity(sel, field, region, value) {
+    sel.textContent = "";
+    const cities = [...new Set(libs.filter((l) => regionOf(l) === region).map(cityOf))].sort((a, b) => a.localeCompare(b, "ko"));
+    field.hidden = !region || cities.length < 2;
+    const all = mk("option", "", `${region} 전체`);
+    all.value = "";
+    sel.append(all);
+    for (const c of cities) {
+      const o = mk("option", "", `${c.split(" ")[1] || c} (${libs.filter((l) => cityOf(l) === c).length}곳)`);
+      o.value = c;
+      sel.append(o);
+    }
+    sel.value = cities.includes(value) ? value : "";
+  }
+  function pairSelects(rSel, cSel, cField, from) {
+    fillRegion(rSel);
+    rSel.value = from.region;
+    fillCity(cSel, cField, rSel.value, from.city);
+    rSel.addEventListener("change", () => fillCity(cSel, cField, rSel.value, ""));
+  }
+
+  const draft = { kdc: [], cover: false, match: "always" };
+  function countScope(region, city) {
+    const list = city ? libs.filter((l) => cityOf(l) === city) : region ? libs.filter((l) => regionOf(l) === region) : libs;
+    return { libs: list.length, books: list.reduce((s, l) => s + l.n, 0), zero: list.reduce((s, l) => s + (l.zeroCount || 0), 0) };
+  }
+  function syncCount() {
+    const c = countScope(el("s-region").value, el("s-city").value);
+    el("s-count").textContent = `도서관 ${fmt(c.libs)}곳, 책더에 든 책 ${fmt(c.books)}권 (이 도서관들의 대출 0회 책은 모두 ${fmt(c.zero)}권)`;
+  }
+  function openSet() {
+    el("s-region").value = opt.region;
+    fillCity(el("s-city"), el("s-city-f"), opt.region, opt.city);
+    draft.kdc = opt.kdc.slice();
+    draft.cover = opt.cover;
+    draft.match = opt.match;
+    el("s-cover").checked = draft.cover;
+    paintSet();
+    syncCount();
+    el("set").showModal();
+  }
+  function paintSet() {
+    for (const b of el("s-kdc").children) b.setAttribute("aria-pressed", String(draft.kdc.includes(b.dataset.k)));
+    for (const b of el("s-match").children) b.setAttribute("aria-pressed", String(draft.match === b.dataset.v));
+  }
+  function applySet() {
+    const changed = opt.region !== el("s-region").value || opt.city !== el("s-city").value || String(opt.kdc.slice().sort()) !== String(draft.kdc.slice().sort()) || opt.cover !== el("s-cover").checked;
+    opt.region = el("s-region").value;
+    opt.city = el("s-city").value;
+    opt.kdc = draft.kdc.slice();
+    opt.cover = el("s-cover").checked;
+    opt.match = draft.match;
+    saveOpt();
+    dirty = true;
+    el("set").close();
+    if (changed) { history.length = 0; resetDeck(); render(); }
+  }
+
+  const sync = {
+    ref: null,
+    status(t) { el("s-sync").textContent = t; },
+    start() {
+      bump("sessions");
+      if (store.get("chaekder-sync") === "1" || window.CRANE_WEB) this.connect();
+      else this.status("고른 책은 이 브라우저에만 저장됩니다.");
+    },
+    async connect() {
+      el("s-sync-on").hidden = true;
+      this.status("저장 서버에 연결하는 중");
+      try {
+        const id = await REMOTE.me();
+        if (!id) throw new Error("none");
+        const d = await REMOTE.get("swipes/" + id);
+        this.ref = "swipes/" + id;
+        if (d && Array.isArray(d.likes)) {
+          for (const x of d.likes) if (x && x.key && !likedSet.has(x.key)) { likedSet.add(x.key); likes.push(x); }
+          likes.sort((a, b) => String(a.at).localeCompare(String(b.at)));
+          saveLikes();
+          updateLikes();
+        }
+        store.set("chaekder-sync", "1");
+        this.status("고른 책과 기록이 저장됩니다.");
+        dirty = true;
+        this.flush();
+      } catch (e) {
+        this.ref = null;
+        store.set("chaekder-sync", "0");
+        el("s-sync-on").hidden = false;
+        this.status("저장 서버에 닿지 않아 이 브라우저에만 저장됩니다.");
+      }
+    },
+    since: Date.now(),
+    async flush() {
+      const now = Date.now();
+      if (document.visibilityState === "visible" && !el("app").hidden) stats.seconds += Math.round((now - this.since) / 1000);
+      this.since = now;
+      store.set("chaekder-stats", JSON.stringify(stats));
+      if (!this.ref || !dirty) return;
+      dirty = false;
+      try {
+        await REMOTE.set(this.ref, { app: "chaekder", likes: likes.slice(-400), stats: Object.assign({}, stats, { lastSeen: new Date().toISOString() }), opt, updatedAt: new Date().toISOString() });
+      } catch (e) {
+        this.ref = null;
+        el("s-sync-on").hidden = false;
+        this.status("저장하지 못해 이 브라우저에만 저장됩니다.");
+      }
+    },
+  };
+
+  let toastT = 0;
+  function toast(t) {
+    const n = el("toast");
+    n.textContent = t;
+    n.hidden = false;
+    clearTimeout(toastT);
+    toastT = setTimeout(() => { n.hidden = true; }, 2200);
+  }
+
+  function enter(region, city) {
+    opt.region = region;
+    opt.city = city;
+    saveOpt();
+    if (el("where").open) el("where").close();
+    document.body.classList.remove("at-start");
+    el("start").hidden = true;
+    el("app").hidden = false;
+    sync.since = Date.now();
+    resetDeck();
+    render();
+  }
+  function home() {
+    el("app").hidden = true;
+    el("start").hidden = false;
+    document.body.classList.add("at-start");
+  }
+  function openWhere() {
+    el("st-region").value = opt.region;
+    fillCity(el("st-city"), el("st-city-f"), opt.region, opt.city);
+    whereCount();
+    el("where").showModal();
+  }
+  function whereCount() {
+    const c = countScope(el("st-region").value, el("st-city").value);
+    el("w-count").textContent = `도서관 ${fmt(c.libs)}곳, 고를 수 있는 책 ${fmt(c.books)}권`;
+  }
+  function buildWall() {
+    const wall = el("st-wall");
+    fetch("opening.json").then((r) => (r.ok ? r.json() : [])).catch(() => []).then((list) => {
+      if (!list.length) return;
+      const cols = 4;
+      for (let c = 0; c < cols; c++) {
+        const col = mk("div", "col");
+        col.style.setProperty("--d", (38 + c * 7) + "s");
+        if (c % 2) col.classList.add("rev");
+        const own = list.filter((_, k) => k % cols === c);
+        for (const src of own.concat(own)) { const im = mk("img"); im.alt = ""; im.src = "data:image/webp;base64," + src; col.append(im); }
+        wall.append(col);
+      }
+      requestAnimationFrame(() => wall.classList.add("on"));
+    });
+  }
+
+  function setup() {
+    el("st-sub").textContent = CFG.subtitle;
+    el("src").textContent = `${DATA.source}, ${DATA.libs[0].month} 기준`;
+    pairSelects(el("st-region"), el("st-city"), el("st-city-f"), opt);
+    pairSelects(el("s-region"), el("s-city"), el("s-city-f"), opt);
+    el("s-region").addEventListener("change", syncCount);
+    el("s-city").addEventListener("change", syncCount);
+    const go = el("st-go");
+    go.disabled = false;
+    go.textContent = opt.city || opt.region ? `${opt.city || opt.region} 책 보기` : "내 동네 책 보기";
+    go.addEventListener("click", openWhere);
+    el("st-any").addEventListener("click", () => enter("", ""));
+    el("w-go").addEventListener("click", () => enter(el("st-region").value, el("st-city").value));
+    el("st-region").addEventListener("change", whereCount);
+    el("st-city").addEventListener("change", whereCount);
+    el("st-src").textContent = `도서관 정보나루 ${DATA.libs[0].month} 장서와 대출 자료`;
+    const cr = el("st-crane");
+    cr.href = CFG.crane.href;
+    cr.textContent = CFG.crane.label;
+    buildWall();
+    const kdcBox = el("s-kdc");
+    CR.kdc.forEach((name, i) => { const b = mk("button", "", name); b.type = "button"; b.dataset.k = String(i); kdcBox.append(b); });
+    const other = mk("button", "", "기타");
+    other.type = "button";
+    other.dataset.k = "x";
+    kdcBox.append(other);
+    kdcBox.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      const k = b.dataset.k;
+      draft.kdc = draft.kdc.includes(k) ? draft.kdc.filter((x) => x !== k) : draft.kdc.concat(k);
+      paintSet();
+    });
+    el("s-match").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { draft.match = b.dataset.v; paintSet(); } });
+    el("s-done").addEventListener("click", applySet);
+    el("s-sync-on").addEventListener("click", () => sync.connect());
+    el("b-set").addEventListener("click", openSet);
+    el("b-likes").addEventListener("click", openLikes);
+    el("l-copy").addEventListener("click", copyLikes);
+    el("a-like").addEventListener("click", () => decide("like"));
+    el("a-nope").addEventListener("click", () => decide("nope"));
+    el("a-undo").addEventListener("click", undo);
+    el("m-keep").addEventListener("click", () => el("match").close());
+    for (const a of [el("m-go"), el("m-union")]) a.addEventListener("click", () => bump("links"));
+    for (const d of document.querySelectorAll("dialog")) {
+      d.addEventListener("click", (e) => { if (e.target === d || e.target.closest("[data-close]")) d.close(); });
+    }
+    document.addEventListener("keydown", (e) => {
+      if (el("app").hidden || document.querySelector("dialog[open]")) return;
+      if (e.key === "ArrowRight") { e.preventDefault(); decide("like"); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); decide("nope"); }
+      else if (e.key === "Backspace" || e.key === "z") { e.preventDefault(); undo(); }
+      else if (e.key === " " && topCard) { e.preventDefault(); flip(topCard, 1); }
+      else if ((e.key === "ArrowUp" || e.key === "i") && topCard) { e.preventDefault(); openProfile(); }
+    });
+    updateLikes();
+    sync.start();
+    setInterval(() => sync.flush(), 20000);
+    document.addEventListener("visibilitychange", () => sync.flush());
+  }
+
+  window.DOOR = {
+    mount: "#doorhost",
+    introMount: "#st-intro",
+    introBefore: "#st-anchor",
+    intro: CFG.door.intro.map((t) => t.replace("{n}", nat)),
+    introNote: CFG.door.introNote,
+    label: CFG.door.label,
+    title: CFG.door.title,
+    by: CFG.door.by,
+    hub: CFG.door.hub,
+    summary: () => [`넘겨 본 책 ${fmt(stats.seen)}권`, `빌릴래요 ${fmt(likes.length)}권`],
+    credits: () => [["자료", el("src").textContent]].concat(CFG.door.credits),
+    actions: [{ label: "고른 책 보기", run: openLikes }, { label: "처음 화면으로", run: home }],
+  };
+  setup();
+  window.CHAEKDER_DEBUG = { get deck() { return deck; }, decide, undo, opt };
+})();
+</script>
+<script>
+{
+const cfg = window.DOOR;
+if (cfg) {
+  const mk = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
+  if (cfg.intro && cfg.introMount) {
+    const host = document.querySelector(cfg.introMount);
+    if (host) {
+      const before = cfg.introBefore ? host.querySelector(cfg.introBefore) : null;
+      const put = (n) => (before ? host.insertBefore(n, before) : host.append(n));
+      for (const line of cfg.intro) put(mk('p', 'door-intro', line));
+      if (cfg.introNote) put(mk('p', 'door-intro door-note', cfg.introNote));
+    }
+  }
+  const btn = mk('button', 'doorbtn', cfg.label || '나가기');
+  btn.type = 'button';
+  (document.querySelector(cfg.mount) || document.body).append(btn);
+
+  const dlg = mk('dialog', 'door');
+  dlg.setAttribute('aria-labelledby', 'doorT');
+  const box = mk('div', 'door-in');
+  const title = mk('h2', 'door-title', cfg.title || '여기까지');
+  title.id = 'doorT';
+  const sum = mk('ul', 'door-sum');
+  const acts = mk('div', 'door-acts');
+  for (const a of cfg.actions || []) {
+    const b = mk('button', 'door-act', a.label);
+    b.type = 'button';
+    b.addEventListener('click', () => { dlg.close(); a.run(); });
+    acts.append(b);
+  }
+  const cred = mk('dl', 'door-cred');
+  const by = mk('p', 'door-by', cfg.by || '');
+  const hub = mk('a', 'door-hub', cfg.hub ? cfg.hub.label : '');
+  if (cfg.hub) { hub.href = cfg.hub.href; hub.target = '_blank'; hub.rel = 'noopener'; }
+  const keep = mk('button', 'door-keep', cfg.keepLabel || '계속하기');
+  keep.type = 'button';
+  keep.addEventListener('click', () => dlg.close());
+  box.append(title, sum, acts, cred, by);
+  if (cfg.hub) box.append(hub);
+  box.append(keep);
+  dlg.append(box);
+  document.body.append(dlg);
+
+  btn.addEventListener('click', () => {
+    sum.textContent = '';
+    for (const s of cfg.summary ? cfg.summary() : []) sum.append(mk('li', '', s));
+    cred.textContent = '';
+    for (const [k, v] of typeof cfg.credits === 'function' ? cfg.credits() : cfg.credits || []) cred.append(mk('dt', '', k), mk('dd', '', v));
+    dlg.showModal();
+    keep.focus();
+  });
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+}
+}
+</script>
+</body>
+</html>
