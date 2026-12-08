@@ -401,6 +401,7 @@ window.REMOTE = (() => {
   let box = {};
   let timer = 0;
   let sending = false;
+  const inflight = {};
 
   (function markOwner() {
     const h = location.hash;
@@ -464,6 +465,13 @@ window.REMOTE = (() => {
     if (same(path, it)) { delete box[path]; save(); }
   }
 
+  async function send(path, data, keep) {
+    while (inflight[path]) { try { await inflight[path]; } catch (e) { break; } }
+    const p = call("set", { path, data }, keep);
+    inflight[path] = p;
+    try { return await p; } finally { if (inflight[path] === p) delete inflight[path]; }
+  }
+
   async function call(op, body, keep) {
     if (!URL_) throw new Error("signed-out");
     let r;
@@ -493,7 +501,7 @@ window.REMOTE = (() => {
       const it = box[path];
       if (!it || (it.next || 0) > now) continue;
       try {
-        await call("set", { path, data: it.data });
+        await send(path, it.data);
         drop(path, it);
       } catch (e) {
         load();
@@ -512,7 +520,8 @@ window.REMOTE = (() => {
     for (const path of Object.keys(box)) {
       const it = box[path];
       if (JSON.stringify(it.data).length > KEEPALIVE_MAX) continue;
-      call("set", { path, data: it.data }, true).then(() => drop(path, it), () => {});
+      if (inflight[path]) { inflight[path].then(farewell, farewell); continue; }
+      send(path, it.data, true).then(() => drop(path, it), () => {});
     }
   }
 
@@ -551,7 +560,7 @@ window.REMOTE = (() => {
         return true;
       }
       try {
-        const out = await call("set", { path, data });
+        const out = await send(path, data);
         load();
         if (box[path]) { delete box[path]; save(); schedule(); }
         return out;
