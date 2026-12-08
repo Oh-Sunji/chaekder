@@ -390,8 +390,18 @@ window.CRANE_CONFIG = {
 <script>
 window.REMOTE = (() => {
   const URL_ = (window.CRANE_CONFIG.web || {}).store || "";
-  let fallback = "";
   const OWNER_KEY = "crane-owner";
+  const BOX_KEY = "crane-outbox";
+  const BATCH = /^(players|swipes)\//;
+  const BATCH_MS = 60000;
+  const MAX_WAIT = 600000;
+  const KEEPALIVE_MAX = 60000;
+  const RETRYABLE = /lock|timeout|too many|simultaneous|service invoked|unavailable|internal|network|bad-response|failed to fetch|load failed|^5\d\d$|^429$|^0$/i;
+  let fallback = "";
+  let box = {};
+  let timer = 0;
+  let sending = false;
+
   (function markOwner() {
     const h = location.hash;
     if (h !== "#me" && h !== "#notme") return;
@@ -402,8 +412,8 @@ window.REMOTE = (() => {
     } catch (e) { return; }
   })();
   function owner() { try { return localStorage.getItem(OWNER_KEY) === "1"; } catch (e) { return false; } }
+  function fresh() { return Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, "0")).join(""); }
   function device() {
-    const fresh = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, "0")).join("");
     try {
       let v = localStorage.getItem("crane-device");
       if (!/^[a-f0-9]{16}$/.test(v || "")) { v = fresh(); localStorage.setItem("crane-device", v); }
@@ -413,24 +423,146 @@ window.REMOTE = (() => {
       return fallback;
     }
   }
-  async function call(op, body) {
+
+  function load() {
+    try {
+      const v = JSON.parse(localStorage.getItem(BOX_KEY) || "{}");
+      if (v && typeof v === "object" && !Array.isArray(v)) box = v;
+    } catch (e) { return; }
+  }
+  function save() {
+    try {
+      if (Object.keys(box).length) localStorage.setItem(BOX_KEY, JSON.stringify(box));
+      else localStorage.removeItem(BOX_KEY);
+    } catch (e) { return; }
+  }
+  function soonest() {
+    let t = Infinity;
+    for (const k of Object.keys(box)) t = Math.min(t, box[k].next || 0);
+    return t;
+  }
+  function schedule() {
+    clearTimeout(timer);
+    const t = soonest();
+    if (t === Infinity) return;
+    timer = setTimeout(drain, Math.max(0, t - Date.now()));
+  }
+  function backoff(tries) {
+    return Math.round(Math.min(MAX_WAIT, 5000 * Math.pow(2, tries)) * (0.5 + Math.random()));
+  }
+  function retryable(err) { return RETRYABLE.test(String((err && err.message) || err)); }
+  function put(path, data, next, tries) {
+    load();
+    const old = box[path];
+    box[path] = { data, next, tries: tries === undefined ? (old ? old.tries : 0) : tries, n: fresh() };
+    save();
+    schedule();
+  }
+  function same(path, it) { return box[path] && box[path].n === it.n; }
+  function drop(path, it) {
+    load();
+    if (same(path, it)) { delete box[path]; save(); }
+  }
+
+  async function call(op, body, keep) {
     if (!URL_) throw new Error("signed-out");
-    const r = await fetch(URL_, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(Object.assign({ op, id: device(), who: owner() ? "하람" : "" }, body)),
-    });
+    let r;
+    try {
+      r = await fetch(URL_, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(Object.assign({ op, id: device(), who: owner() ? "하람" : "" }, body)),
+        keepalive: !!keep,
+      });
+    } catch (e) {
+      throw new Error("network");
+    }
     if (!r.ok) throw new Error(String(r.status));
-    const j = await r.json();
+    let j;
+    try { j = await r.json(); } catch (e) { throw new Error("bad-response"); }
     if (!j || !j.ok) throw new Error((j && j.error) || "failed");
     return j.data;
   }
+
+  async function drain() {
+    if (sending) return;
+    sending = true;
+    load();
+    const now = Date.now();
+    for (const path of Object.keys(box)) {
+      const it = box[path];
+      if (!it || (it.next || 0) > now) continue;
+      try {
+        await call("set", { path, data: it.data });
+        drop(path, it);
+      } catch (e) {
+        load();
+        if (!same(path, it)) continue;
+        if (retryable(e)) { box[path].tries = (it.tries || 0) + 1; box[path].next = Date.now() + backoff(box[path].tries); }
+        else delete box[path];
+        save();
+      }
+    }
+    sending = false;
+    schedule();
+  }
+
+  function farewell() {
+    load();
+    for (const path of Object.keys(box)) {
+      const it = box[path];
+      if (JSON.stringify(it.data).length > KEEPALIVE_MAX) continue;
+      call("set", { path, data: it.data }, true).then(() => drop(path, it), () => {});
+    }
+  }
+
+  load();
+  if (URL_ && Object.keys(box).length) {
+    for (const k of Object.keys(box)) box[k].next = Date.now() + 2000 + Math.round(Math.random() * 8000);
+    save();
+    schedule();
+  }
+  if (URL_) {
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") farewell(); });
+    window.addEventListener("pagehide", farewell);
+    window.addEventListener("online", () => {
+      load();
+      for (const k of Object.keys(box)) box[k].next = Date.now() + Math.round(Math.random() * 5000);
+      save();
+      schedule();
+    });
+  }
+
   return {
     async me() { return URL_ ? device() : ""; },
     async canEdit() { return false; },
-    get(path) { return call("get", { path }); },
-    set(path, data) { return call("set", { path, data }); },
+    async get(path) {
+      load();
+      if (box[path]) return box[path].data;
+      return call("get", { path });
+    },
+    async set(path, data) {
+      if (!URL_) throw new Error("signed-out");
+      if (BATCH.test(path)) {
+        load();
+        const had = box[path];
+        put(path, data, had ? had.next : Date.now() + BATCH_MS);
+        if (document.visibilityState === "hidden") farewell();
+        return true;
+      }
+      try {
+        const out = await call("set", { path, data });
+        load();
+        if (box[path]) { delete box[path]; save(); schedule(); }
+        return out;
+      } catch (e) {
+        if (!retryable(e)) throw e;
+        put(path, data, Date.now() + backoff(1), 1);
+        throw new Error("queued");
+      }
+    },
     list(collection) { return call("list", { collection }); },
+    pending() { load(); return Object.keys(box).length; },
     async downloads() { return null; },
   };
 })();
